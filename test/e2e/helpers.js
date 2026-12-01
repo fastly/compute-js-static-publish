@@ -208,17 +208,22 @@ export async function startServe(computeJsDir, { env, timeoutMs = 300_000, comma
       }
       // run-dev-watch can need up to about 7 seconds to stop the Fastly CLI. A
       // process that still runs after 15 seconds gets a SIGKILL, so that it
-      // cannot keep the pipes of the test open.
-      const exited = await new Promise(resolve => {
-        const timer = setTimeout(() => resolve(false), 15_000);
+      // cannot keep the pipes or the port of the test open.
+      const waitForExit = (ms) => new Promise(resolve => {
+        if (child.exitCode != null || child.signalCode != null) {
+          resolve(true);
+          return;
+        }
+        const timer = setTimeout(() => resolve(false), ms);
         child.once('exit', () => { clearTimeout(timer); resolve(true); });
       });
-      if (!exited) {
+      if (!await waitForExit(15_000)) {
         try {
           process.kill(-child.pid, 'SIGKILL');
         } catch {
           // The process group has already stopped.
         }
+        await waitForExit(2_000);
       }
     }
   };
