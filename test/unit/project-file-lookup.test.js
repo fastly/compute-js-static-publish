@@ -10,8 +10,6 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 
 import {
-  ProjectFileConflictError,
-  findProjectFile,
   findProjectFileNames,
   newProjectFileName,
   projectFileName,
@@ -37,7 +35,6 @@ describe('project file lookup', () => {
   test('no project file', () => {
     const dir = makeTempDir();
     assert.deepEqual(findProjectFileNames(dir), []);
-    assert.equal(findProjectFile(dir), null);
     assert.equal(projectFileName(dir), 'static-publish.project.js');
   });
 
@@ -46,21 +43,15 @@ describe('project file lookup', () => {
       const dir = makeTempDir();
       fs.writeFileSync(path.join(dir, name), '');
       assert.deepEqual(findProjectFileNames(dir), [ name ]);
-      assert.equal(findProjectFile(dir), name);
       assert.equal(projectFileName(dir), name);
       assert.equal(detectProjectMode(dir), 'managed');
     });
   }
 
-  test('two files: an error that names them', () => {
+  test('two files: conflict', () => {
     const dir = makeTempDir();
     fs.writeFileSync(path.join(dir, 'static-publish.project.js'), '');
     fs.writeFileSync(path.join(dir, 'static-publish.project.cjs'), '');
-    assert.throws(() => findProjectFile(dir), (err) => {
-      assert.ok(err instanceof ProjectFileConflictError);
-      assert.match(err.message, /static-publish\.project\.js, static-publish\.project\.cjs/);
-      return true;
-    });
     assert.equal(projectFileName(dir), 'static-publish.project.js');
     assert.equal(detectProjectMode(dir), 'conflict');
   });

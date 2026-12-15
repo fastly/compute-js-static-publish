@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { projectFileName } from '../util/project-file-lookup.js';
+import { PROJECT_FILE_NAME_HINT, projectFileName } from '../util/project-file-lookup.js';
 import { LoadConfigError, type StaticPublishProjectNormalized, detectProjectMode, loadProjectFile } from '../util/config.js';
 import { cliCommand, getOwnVersion } from '../util/package.js';
 import { DEFAULT_APP_TEMPLATE_NAME } from '../commands/scaffold/app-template.js';
@@ -18,7 +18,7 @@ import { fail, recordFailure } from '../util/output.js';
 // Load the project file of a managed project, or report why not.
 export async function loadManagedProject(command: string, ejectedHint: string): Promise<StaticPublishProjectNormalized | null> {
   if (detectProjectMode() !== 'managed') {
-    fail('usage', `'${command}' works only in a managed project (${projectFileName()}). ${ejectedHint}`);
+    fail('usage', `'${command}' works only in a managed project (${PROJECT_FILE_NAME_HINT}). ${ejectedHint}`);
     return null;
   }
   try {

@@ -8,29 +8,9 @@ import path from 'node:path';
 
 import { PROJECT_FILE_NAME, PROJECT_FILE_NAMES } from '../../models/config/static-publish-project.js';
 
-// A dir has at most one project file.
-export class ProjectFileConflictError extends Error {
-  names: string[];
-
-  constructor(names: string[]) {
-    super(`This directory has more than one project file: ${names.join(', ')}. Keep only one of them.`);
-    this.names = names;
-  }
-}
-
 // The names of the project files in dir, in the order of PROJECT_FILE_NAMES.
 export function findProjectFileNames(dir: string = '.'): string[] {
   return PROJECT_FILE_NAMES.filter(name => fs.existsSync(path.resolve(dir, name)));
-}
-
-// The name of the project file in dir, or null if there is none. Throws
-// ProjectFileConflictError if there is more than one.
-export function findProjectFile(dir: string = '.'): string | null {
-  const names = findProjectFileNames(dir);
-  if (names.length > 1) {
-    throw new ProjectFileConflictError(names);
-  }
-  return names[0] ?? null;
 }
 
 // The name of the project file for a message: the file in dir, or the default
