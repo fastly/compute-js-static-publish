@@ -3,7 +3,7 @@
  * Licensed under the MIT license. See LICENSE file for details.
  */
 
-// Scaffolds a managed project (static-publish.project.js), and runs the
+// Scaffolds a managed project (static-publish.project.js or .mjs), and runs the
 // commands from the project dir. No network and no credentials are necessary.
 
 import assert from 'node:assert/strict';
@@ -110,6 +110,29 @@ describe('managed project', () => {
       assert.match(result.output, /staticPublisherWorkingDir must be a relative path/);
     } finally {
       removeDir(badDir);
+    }
+  });
+
+  test('in a commonjs package, scaffold --managed writes a .mjs project file that the commands load', () => {
+    const cjsDir = makeTempDir('managed-commonjs');
+    try {
+      writeFixtureContent(path.resolve(cjsDir, 'public'));
+      fs.writeFileSync(path.resolve(cjsDir, 'package.json'), JSON.stringify({ type: 'commonjs' }));
+      const { output } = runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'e2e-content' ], { cwd: cjsDir });
+      assert.match(output, /Managed project created: .*static-publish\.project\.mjs/);
+      assert.ok(fs.existsSync(path.resolve(cjsDir, 'static-publish.project.mjs')));
+      assert.ok(!fs.existsSync(path.resolve(cjsDir, 'static-publish.project.js')));
+      runCli([ 'publish-content', '--local' ], { cwd: cjsDir });
+      const kvStoreJson = JSON.parse(fs.readFileSync(path.resolve(cjsDir, 'static-publisher/kvstore.json'), 'utf-8'));
+      assert.ok('default_index_live' in kvStoreJson, 'the live collection is published');
+
+      // A second project file in the directory is an error.
+      fs.writeFileSync(path.resolve(cjsDir, 'static-publish.project.cjs'), 'module.exports = {};');
+      const result = runCli([ 'collections', 'list', '--local' ], { cwd: cjsDir, allowFailure: true });
+      assert.notEqual(result.status, 0);
+      assert.match(result.output, /more than one project file: static-publish\.project\.mjs, static-publish\.project\.cjs/);
+    } finally {
+      removeDir(cjsDir);
     }
   });
 });

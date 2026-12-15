@@ -22,7 +22,7 @@ export function projectFileName(dir: string = '.'): string {
 
 // The name of the project file for a message that tells the customer to make
 // or find one.
-export const PROJECT_FILE_NAME_HINT = `${PROJECT_FILE_NAME} (or .mjs or .cjs)`;
+export const PROJECT_FILE_NAME_HINT = `${PROJECT_FILE_NAME}, .mjs, or .cjs`;
 
 // The `type` of the nearest package.json, from dir upward. Undefined if there
 // is no package.json, it cannot be read, or it has no `type`.

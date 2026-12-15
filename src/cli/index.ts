@@ -148,7 +148,7 @@ async function run(globalOptions: GlobalOptions) {
     // A command for a project or an app, in a directory that has none.
     const command = process.argv[2];
     if (command != null && manageCommands.MANAGEMENT_COMMANDS.includes(command)) {
-      fail('project-dir-not-found', `'${command}' is a command for a managed project or an app, but this directory has no ${PROJECT_FILE_NAME_HINT} or ${RC_FILE_NAME}.`);
+      fail('project-dir-not-found', `'${command}' is a command for a managed project or an app, but this directory has no ${RC_FILE_NAME} or ${PROJECT_FILE_NAME_HINT}.`);
       const near = findProjectDirsNear();
       for (const { dir, mode: kind } of near.slice(0, 3)) {
         const relative = path.relative(process.cwd(), dir) || '.';
