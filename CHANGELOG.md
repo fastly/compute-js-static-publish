@@ -11,7 +11,7 @@ This file does not list v7 releases after 7.0.8, or v6 releases after 6.3.0. For
 
 ### Added
 
-- Support for `hono` 5. The peer dependency of this package is now `hono` 4 or 5. The `hono` template uses `hono` 5 and `@fastly/hono-fastly-compute` 0.5. Existing apps that use `hono` 4 continue to work.
+- Support for `hono` 5. The peer dependency of this package is now `hono` 4 or 5. The `hono` template uses `hono` 5 and `@fastly/hono-fastly-compute` 0.5. Existing apps that use `hono` 4 continue to work. If an app moves to `hono` 5, the signed cookies that `hono` 4 made are not valid. For example, visitors of the OAuth example must sign in again.
 
 ## [8.1.1] - 2026-11-28
 
