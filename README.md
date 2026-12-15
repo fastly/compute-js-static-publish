@@ -1598,7 +1598,7 @@ const app = new Hono<{ Variables: StaticPublisherVariables }>();
 app.get('/api/collection', (c) => c.json({ collection: c.var.staticPublisher.collectionName }));
 ```
 
-The middleware imports only types from `hono`, so it does not add `hono` to your bundle. `hono` (v4) is an optional peer dependency of this package.
+The middleware imports only types from `hono`, so it does not add `hono` to your bundle. `hono` (v4 or v5) is an optional peer dependency of this package.
 
 To move from `@fastly/hono-compute-js-static-publish`, see [MIGRATING.md](./MIGRATING.md).
 

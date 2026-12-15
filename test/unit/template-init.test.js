@@ -42,7 +42,7 @@ describe('template init', () => {
       '@fastly/compute-js-static-publish', '@fastly/hono-fastly-compute', '@fastly/js-compute', 'hono',
     ]);
     assert.equal(versions['@fastly/compute-js-static-publish'], '8.1.0');
-    assert.match(versions.hono, /^4\.\d+\.\d+$/);
+    assert.match(versions.hono, /^\d+\.\d+\.\d+$/);
   });
 
   test('a new folder gets package.json, tsconfig.json, .gitignore, and the inactive example', () => {
