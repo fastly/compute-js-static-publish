@@ -19,9 +19,9 @@ import {
 import {
   type StaticPublishProjectManaged,
   MANAGED_APP_DIR,
-  PROJECT_FILE_NAME,
   RC_FILE_NAME,
 } from '../../models/config/static-publish-project.js';
+import { findProjectFileNames, projectFileName } from './project-file-lookup.js';
 import { validateCollectionSelection } from '../../models/config/collection-selection.js';
 import { checkTemplateSettings } from '../../models/config/template-settings.js';
 import { APP_TEMPLATE_NAMES, isAppTemplateName } from '../commands/scaffold/app-template.js';
@@ -57,9 +57,10 @@ export class LoadConfigError extends Error {
 export type ProjectMode = 'managed' | 'ejected' | 'scaffold' | 'conflict';
 
 export function detectProjectMode(dir: string = '.'): ProjectMode {
-  const hasProject = fs.existsSync(path.resolve(dir, PROJECT_FILE_NAME));
+  const projectFiles = findProjectFileNames(dir);
+  const hasProject = projectFiles.length > 0;
   const hasRc = fs.existsSync(path.resolve(dir, RC_FILE_NAME));
-  if (hasProject && hasRc) {
+  if (projectFiles.length > 1 || (hasProject && hasRc)) {
     return 'conflict';
   }
   return hasProject ? 'managed' : hasRc ? 'ejected' : 'scaffold';
@@ -107,7 +108,7 @@ export function getComputeAppDir(): string {
 
 // The name of the config file of the current directory, for messages.
 export function configFileName(): string {
-  return detectProjectMode() === 'managed' ? PROJECT_FILE_NAME : RC_FILE_NAME;
+  return detectProjectMode() === 'managed' ? projectFileName() : RC_FILE_NAME;
 }
 
 export type StaticPublishProjectNormalized = {
@@ -159,9 +160,9 @@ export const normalizeProjectManaged = buildNormalizeFunctionForObject<StaticPub
   return { name, description, authors, template, serviceId, staticPublishVersion, fastlyToml } as StaticPublishProjectManaged;
 });
 
-// Loads static-publish.project.js from the current directory (the project dir).
+// Loads the project file from the current directory (the project dir).
 export async function loadProjectFile(): Promise<StaticPublishProjectNormalized> {
-  const configFile = `./${PROJECT_FILE_NAME}`;
+  const configFile = `./${projectFileName()}`;
   const configRaw = await importDefault(configFile);
 
   const errors: string[] = [];
@@ -185,7 +186,7 @@ export async function loadProjectFile(): Promise<StaticPublishProjectNormalized>
 }
 
 // Loads the settings of the app: static-publish.rc.js in an ejected app, or the
-// top level of static-publish.project.js in a managed project.
+// top level of the project file in a managed project.
 export async function loadStaticPublisherRcFile(): Promise<StaticPublishRc> {
 
   if (detectProjectMode() === 'managed') {
@@ -323,7 +324,7 @@ export const normalizeStaticPublisherRc = buildNormalizeFunctionForObject<Static
 });
 
 // Loads the publish settings: the file of --config if given, else the
-// publishContent section of static-publish.project.js in a managed project,
+// publishContent section of the project file in a managed project,
 // else ./publish-content.config.js.
 export async function loadPublishContentConfig(configFile: string | undefined): Promise<PublishContentConfigNormalized> {
   if (configFile == null && detectProjectMode() === 'managed') {
@@ -331,7 +332,7 @@ export async function loadPublishContentConfig(configFile: string | undefined): 
     const errors: string[] = [];
     const config = normalizePublishContentConfig(project.publishContent, errors);
     if (config == null || errors.length > 0) {
-      throw new LoadConfigError(`./${PROJECT_FILE_NAME} (publishContent)`, errors);
+      throw new LoadConfigError(`./${projectFileName()} (publishContent)`, errors);
     }
     return config;
   }

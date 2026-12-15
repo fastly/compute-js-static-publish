@@ -303,7 +303,7 @@ An **ejected app** is in the repo, and you own its code. Every app that `scaffol
 
 #### Managed projects
 
-`scaffold --managed` writes only one file, `static-publish.project.js`, in the current directory (the project dir), and adds `node_modules/`, `.static-publish/`, and the working directory to the `.gitignore` there, if they are not in it:
+`scaffold --managed` writes only one file, `static-publish.project.js` (see below for `.mjs`), in the current directory (the project dir), and adds `node_modules/`, `.static-publish/`, and the working directory to the `.gitignore` there, if they are not in it:
 
 ```
 my-site/
@@ -319,9 +319,9 @@ The project file has the settings that an ejected app has in its two files:
 - `publishContent` has the fields of `publish-content.config.js`. `publish-content --config <file>` replaces it for one run.
 - `managed` has the settings of the generated app (`name`, `description`, `authors`, `serviceId`, `staticPublishVersion`, the version of this package that the project uses, and `fastlyToml`, see below).
 
-Paths in the project file are relative to it. The name of the file marks the mode: a directory with `static-publish.project.js` is a managed project, and a directory with `static-publish.rc.js` is an ejected app. A directory with both is an error.
+Paths in the project file are relative to it. The name of the file marks the mode: a directory with a project file is a managed project, and a directory with `static-publish.rc.js` is an ejected app. The project file is named `static-publish.project.js`, `static-publish.project.mjs`, or `static-publish.project.cjs`. A directory with more than one project file, or with a project file and `static-publish.rc.js`, is an error.
 
-The project file is a JavaScript module, and the CLI loads it with `import()`. Thus the `type` field of the nearest `package.json` decides its module format. The file that `scaffold --managed` writes uses `export default`, which needs an ES module. In a directory whose `package.json` has `"type": "commonjs"`, change `export default` to `module.exports =`. The other contents of the file stay the same.
+The project file is a JavaScript module, and the CLI loads it with `import()`. For a `.js` file, the `type` field of the nearest `package.json` decides its module format. The file that `scaffold --managed` writes uses `export default`, which needs an ES module. Thus, if the nearest `package.json` (from the project dir upward) has `"type": "commonjs"`, `scaffold --managed` writes `static-publish.project.mjs`, which is always an ES module. Otherwise, it writes `static-publish.project.js`. The output shows the name of the file that it wrote. If you have a `.js` project file in a directory with `"type": "commonjs"`, rename it to `.mjs`. A `.cjs` project file with `module.exports =` instead of `export default` also works. The CLI changes only one line of the file when it writes a value back (for example `managed.serviceId`), so it works with all three names. `static-publish.rc.js` and `publish-content.config.js` keep their names.
 
 `publish-content`, `collections`, and `clean` run in the project dir (or with `--project-dir`), and read the project file. `publish-content` purges the service of `managed.serviceId`, after `--fastly-service-id` and `FASTLY_SERVICE_ID`.
 
@@ -1785,7 +1785,7 @@ In an ejected app, `status --json` gives `{ "schemaVersion": 1, "mode": "ejected
 | Code | Exit code | Meaning |
 |------|-----------|---------|
 | `usage` | `2` | An unknown command or option, or a missing or incorrect option value |
-| `config-invalid` | `2` | `static-publish.rc.js`, `static-publish.project.js`, or `publish-content.config.js` cannot be loaded, or is not valid |
+| `config-invalid` | `2` | `static-publish.rc.js`, a project file (`static-publish.project.js`, `.mjs`, or `.cjs`), or `publish-content.config.js` cannot be loaded, or is not valid |
 | `collection-name-invalid` | `2` | A collection name breaks the [rule](#-collections-publish-preview-promote) |
 | `collection-not-found` | `2` | The command needs a collection that does not exist |
 | `project-dir-not-found` | `2` | `--project-dir` is not a directory, or has no config file. Also a command for a project or an app (for example `status`) in a directory with no config file. |
@@ -1866,7 +1866,7 @@ npx @fastly/compute-js-static-publish@latest \
 - `--author`: Author to insert into `fastly.toml`
 - `--service-id`: Optional existing Fastly Compute service ID
 - `--template`: The template of the app's code (default: `plain`). `plain` is a JavaScript app that calls `PublisherServer.serveRequest()` from a fetch event listener. `hono` is a TypeScript [Hono](https://hono.dev/) app (see [Using Hono](#-using-hono)).
-- `--managed`: Write only `static-publish.project.js` (a [managed project](#managed-projects)) in the current directory, in place of the app. `--output` is not used.
+- `--managed`: Write only `static-publish.project.js` (a [managed project](#managed-projects)) in the current directory, in place of the app. If the nearest `package.json` has `"type": "commonjs"`, it writes `static-publish.project.mjs`. `--output` is not used.
 
 **Used in building config files:**
 - `--root-dir`: Required. Directory of static site content.
@@ -1904,7 +1904,7 @@ npx @fastly/compute-js-static-publish publish-content \
   --collection-name=staging
 ```
 
-With `--project-dir`, all relative paths are relative to that directory: the paths in `static-publish.rc.js` and `publish-content.config.js`, and also the paths in the other options (for example `--config` and `--root-dir`). The directory must have a `static-publish.rc.js` (an app) or a `static-publish.project.js` (a [managed project](#managed-projects)). To scaffold an app in another directory, use `--output`.
+With `--project-dir`, all relative paths are relative to that directory: the paths in `static-publish.rc.js` and `publish-content.config.js`, and also the paths in the other options (for example `--config` and `--root-dir`). The directory must have a `static-publish.rc.js` (an app) or a project file, `static-publish.project.js`, `.mjs`, or `.cjs` (a [managed project](#managed-projects)). To scaffold an app in another directory, use `--output`.
 
 To print the version of this package, run `npx @fastly/compute-js-static-publish --version`. It works in any directory.
 

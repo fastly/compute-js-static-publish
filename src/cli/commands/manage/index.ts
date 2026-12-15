@@ -60,7 +60,8 @@ S3 Storage Options:
 
 Global Options:
   --project-dir=<dir>              Run the command for the app in <dir>, the directory
-                                   that has static-publish.rc.js or static-publish.project.js.
+                                   that has static-publish.rc.js or static-publish.project.js (or .mjs
+                                   or .cjs).
                                    Relative paths, also in other options, are then
                                    relative to <dir>.
   --version                        Print the version of this package and exit.

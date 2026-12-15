@@ -19,7 +19,8 @@ import { detectProjectMode } from '../../util/config.js';
 import { rootRelative } from '../../util/files.js';
 import { fail, recordFailure } from '../../util/output.js';
 import { cliCommand, getOwnVersion } from '../../util/package.js';
-import { MANAGED_APP_DIR, PROJECT_FILE_NAME, RC_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { MANAGED_APP_DIR, RC_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../util/project-file-lookup.js';
 
 // An environment variable for the tests of this package only. The tests run a
 // version that is not on npm, so they give here the spec of this package for
@@ -35,9 +36,9 @@ Usage:
 Description:
   Converts a managed project into an ejected app, which you own and change:
   - Writes the app that deploy would deploy into ./compute-js (or --dir).
-  - Splits ${PROJECT_FILE_NAME} into ${RC_FILE_NAME} and
+  - Splits ${projectFileName()} into ${RC_FILE_NAME} and
     publish-content.config.js in that directory, with the paths written again
-    so that they point at the same directories. Then deletes ${PROJECT_FILE_NAME}.
+    so that they point at the same directories. Then deletes ${projectFileName()}.
   - Pins this package to the version that runs: "^<version>" in package.json,
     exactly <version> in package-lock.json (one 'npm install', which needs the
     npm registry). The version must be published on npm.
@@ -104,6 +105,7 @@ export async function action(actionArgs: string[]) {
   }
 
   const projectDir = path.resolve();
+  const projectFile = projectFileName(projectDir);
   const appDir = path.resolve(dirValue ?? './compute-js');
   const workingDir = path.resolve(project.rc.staticPublisherWorkingDir);
   if (!isInside(appDir, projectDir) || isSameOrInside(appDir, path.resolve(MANAGED_APP_DIR))) {
@@ -122,7 +124,7 @@ export async function action(actionArgs: string[]) {
   const nonData = findNonDataPaths(project.publishContent);
   if (nonData.length > 0) {
     fail('usage', `Eject cannot copy functions or regular expressions from publishContent: ${nonData.join(', ')}. ` +
-      `Remove them from ${PROJECT_FILE_NAME}, eject, and then add them to publish-content.config.js of the ejected app by hand.`);
+      `Remove them from ${projectFile}, eject, and then add them to publish-content.config.js of the ejected app by hand.`);
     return;
   }
 
@@ -180,16 +182,16 @@ export async function action(actionArgs: string[]) {
   console.log(`npm ${installArgs.join(' ')}`);
   const install = child_process.spawnSync('npm', installArgs, { cwd: appDir, stdio: [ 'ignore', process.stderr, 'inherit' ] });
   if (install.error != null || install.status !== 0) {
-    fail('failed', `npm install failed in ${rootRelative(appDir)}. ${PROJECT_FILE_NAME} was not changed. Fix the problem, and run eject again with --force.`);
+    fail('failed', `npm install failed in ${rootRelative(appDir)}. ${projectFile} was not changed. Fix the problem, and run eject again with --force.`);
     return;
   }
 
-  fs.rmSync(path.resolve(projectDir, PROJECT_FILE_NAME));
+  fs.rmSync(path.resolve(projectDir, projectFile));
 
   console.log(`
 🎉 Ejected into ${rootRelative(appDir)}. You now own the app and its upgrades (see MIGRATING.md).
 
-- ${PROJECT_FILE_NAME} is deleted. ${rootRelative(appDir)}/${RC_FILE_NAME} and publish-content.config.js have its settings.
+- ${projectFile} is deleted. ${rootRelative(appDir)}/${RC_FILE_NAME} and publish-content.config.js have its settings.
   Commit ${rootRelative(appDir)}.
 - Run the commands of this CLI in ${rootRelative(appDir)} now.
 - You can delete ${MANAGED_APP_DIR}/. The line '/.static-publish/' in .gitignore is not needed any more.

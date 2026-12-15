@@ -26,7 +26,8 @@ import {
 } from './util/output.js';
 import { getOwnVersion } from './util/package.js';
 import { detectProjectMode, findProjectDirsNear } from './util/config.js';
-import { PROJECT_FILE_NAME, RC_FILE_NAME } from '../models/config/static-publish-project.js';
+import { RC_FILE_NAME } from '../models/config/static-publish-project.js';
+import { PROJECT_FILE_NAME_HINT, findProjectFileNames, projectFileName } from './util/project-file-lookup.js';
 
 // Register storage builder providers
 import { registerStorageProviderBuilder } from './storage/storage-provider.js';
@@ -115,9 +116,9 @@ async function run(globalOptions: GlobalOptions) {
     }
     if (
       !fs.existsSync(path.resolve(projectDir, RC_FILE_NAME)) &&
-      !fs.existsSync(path.resolve(projectDir, PROJECT_FILE_NAME))
+      findProjectFileNames(projectDir).length === 0
     ) {
-      fail('project-dir-not-found', `--project-dir '${globalOptions.projectDir}' has no ${RC_FILE_NAME} or ${PROJECT_FILE_NAME}.`);
+      fail('project-dir-not-found', `--project-dir '${globalOptions.projectDir}' has no ${RC_FILE_NAME} or ${PROJECT_FILE_NAME_HINT}.`);
       console.error(`  * Give the directory of the app, for example --project-dir=./compute-js. To scaffold an app in another directory, use --output.`);
       return;
     }
@@ -133,7 +134,12 @@ async function run(globalOptions: GlobalOptions) {
 
   const mode = detectProjectMode();
   if (mode === 'conflict') {
-    fail('config-invalid', `This directory has both ${PROJECT_FILE_NAME} (a managed project) and ${RC_FILE_NAME} (an ejected app). Remove one of them.`);
+    const projectFiles = findProjectFileNames();
+    if (projectFiles.length > 1) {
+      fail('config-invalid', `This directory has more than one project file: ${projectFiles.join(', ')}. Keep only one of them.`);
+    } else {
+      fail('config-invalid', `This directory has both ${projectFileName()} (a managed project) and ${RC_FILE_NAME} (an ejected app). Remove one of them.`);
+    }
     return;
   }
 
@@ -142,14 +148,14 @@ async function run(globalOptions: GlobalOptions) {
     // A command for a project or an app, in a directory that has none.
     const command = process.argv[2];
     if (command != null && manageCommands.MANAGEMENT_COMMANDS.includes(command)) {
-      fail('project-dir-not-found', `'${command}' is a command for a managed project or an app, but this directory has no ${PROJECT_FILE_NAME} or ${RC_FILE_NAME}.`);
+      fail('project-dir-not-found', `'${command}' is a command for a managed project or an app, but this directory has no ${PROJECT_FILE_NAME_HINT} or ${RC_FILE_NAME}.`);
       const near = findProjectDirsNear();
       for (const { dir, mode: kind } of near.slice(0, 3)) {
         const relative = path.relative(process.cwd(), dir) || '.';
-        console.error(`  * ${relative} has ${kind === 'managed' ? PROJECT_FILE_NAME : RC_FILE_NAME}. Run the command there, or add --project-dir=${relative}.`);
+        console.error(`  * ${relative} has ${kind === 'managed' ? projectFileName(dir) : RC_FILE_NAME}. Run the command there, or add --project-dir=${relative}.`);
       }
       if (near.length === 0) {
-        console.error(`  * Run it in the directory of the project (with ${PROJECT_FILE_NAME}) or of the app (with ${RC_FILE_NAME}), or add --project-dir.`);
+        console.error(`  * Run it in the directory of the project (with ${PROJECT_FILE_NAME_HINT}) or of the app (with ${RC_FILE_NAME}), or add --project-dir.`);
       }
       return;
     }

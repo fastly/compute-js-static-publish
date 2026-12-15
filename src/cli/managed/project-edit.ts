@@ -5,7 +5,7 @@
 
 import { SERVICE_ID_PLACEHOLDER_LINE } from './project-file.js';
 
-// The CLI writes values back into static-publish.project.js only by replacing
+// The CLI writes values back into the project file (static-publish.project.js, .mjs, or .cjs) only by replacing
 // one known line. It never changes other JavaScript. Each function returns the
 // new text, or null if the line is not there (exactly one time).
 

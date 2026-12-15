@@ -9,7 +9,8 @@ import readline from 'node:readline/promises';
 
 import { type OptionDefinition } from 'command-line-args';
 
-import { MANAGED_APP_DIR, PROJECT_FILE_NAME, RC_FILE_NAME } from '../../../../models/config/static-publish-project.js';
+import { MANAGED_APP_DIR, RC_FILE_NAME } from '../../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../../util/project-file-lookup.js';
 import { type StaticPublishRc } from '../../../../models/config/static-publish-rc.js';
 import { DEFAULT_APP_TEMPLATE_NAME } from '../../scaffold/app-template.js';
 import { DEFAULT_PLUGINS_DIR } from '../../../hono/build.js';
@@ -30,7 +31,7 @@ Usage:
 Description:
   Makes or updates the folder of the app's template: for the hono template,
   the folder of the plugins (build.hono.composeDir, default ./hono-compose).
-  The template is managed.template in ${PROJECT_FILE_NAME}, or
+  The template is managed.template in ${projectFileName()}, or
   generatedFrom.template in ${RC_FILE_NAME}.
 
   A new folder gets package.json, tsconfig.json, .gitignore, and an inactive
