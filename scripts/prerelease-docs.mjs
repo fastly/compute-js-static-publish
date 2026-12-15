@@ -17,7 +17,7 @@
 //   main, so that they show the docs and the examples of the prerelease.
 //
 // It changes README.md, README.short.md, MIGRATING.md, and the README.md files
-// in examples/. It does not change CHANGELOG.md, the roadmap, or the code.
+// in examples/. It does not change CHANGELOG.md or the code.
 
 import fs from 'node:fs';
 import path from 'node:path';
