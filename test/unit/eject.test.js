@@ -84,7 +84,8 @@ describe('isScaffoldedPublishContent', () => {
 describe('renderPublishContentConfig', () => {
   test('writes the data, with rootDir relative to the new directory', async () => {
     const raw = { rootDir: './public', excludeDotFiles: false, server: { notFoundPageFile: '/404.html' } };
-    const text = renderPublishContentConfig(raw, '/project', '/project/compute-js');
+    const text = renderPublishContentConfig(raw, '/project', '/project/compute-js', 'static-publish.project.mjs');
     assert.deepEqual(await importText(text), { rootDir: '../public', excludeDotFiles: false, server: { notFoundPageFile: '/404.html' } });
+    assert.match(text, /publishContent section of static-publish\.project\.mjs\./);
   });
 });

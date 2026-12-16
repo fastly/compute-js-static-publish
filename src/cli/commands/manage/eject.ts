@@ -160,7 +160,7 @@ export async function action(actionArgs: string[]) {
   // The publish settings: the same file as an ejected scaffold, if the section
   // is what scaffold --managed wrote; else the data of the section.
   if (!isScaffoldedPublishContent(project.publishContent, appConfig, projectDir)) {
-    files['publish-content.config.js'] = renderPublishContentConfig(project.publishContent as Record<string, unknown>, projectDir, appDir);
+    files['publish-content.config.js'] = renderPublishContentConfig(project.publishContent as Record<string, unknown>, projectDir, appDir, projectFile);
   }
 
   // The template's lockfile, without this package. npm install adds it.

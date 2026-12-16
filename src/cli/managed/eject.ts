@@ -67,11 +67,12 @@ export function isScaffoldedPublishContent(raw: unknown, config: AppConfig, proj
 
 // publish-content.config.js for a publishContent section that is data. Paths
 // are written again relative to the new directory, so that they point at the
-// same directories.
-export function renderPublishContentConfig(raw: Record<string, unknown>, projectDir: string, appDir: string): string {
+// same directories. projectFile is the name of the project file, for the
+// comment at the top.
+export function renderPublishContentConfig(raw: Record<string, unknown>, projectDir: string, appDir: string, projectFile: string): string {
   const value: Record<string, unknown> = { ...raw };
   if (typeof value.rootDir === 'string') {
     value.rootDir = dotRelative(appDir, path.resolve(projectDir, value.rootDir)).split(path.sep).join('/');
   }
-  return renderAppResource('publish-content.config.from-project.js', { config: value });
+  return renderAppResource('publish-content.config.from-project.js', { config: value, projectFile });
 }
