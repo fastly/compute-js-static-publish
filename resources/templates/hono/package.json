@@ -3,9 +3,9 @@
   "private": true,
   "main": "src/index.ts",
   "dependencies": {
-    "@fastly/hono-fastly-compute": "^0.4.0",
+    "@fastly/hono-fastly-compute": "^0.5.0",
     "@fastly/js-compute": "^4.4.1",
-    "hono": "^4.13.23"
+    "hono": "^5.0.0"
   },
   "devDependencies": {
     "@fastly/cli": "^17.0.0",
