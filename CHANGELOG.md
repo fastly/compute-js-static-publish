@@ -11,7 +11,7 @@ This file does not list v7 releases after 7.0.8, or v6 releases after 6.3.0. For
 
 ### Fixed
 
-- `npm run dev:watch` and `dev` (in a managed project): when they stop, they also stop the `fastly` binary. Before, if the binary got the signal during a restart of `--watch`, it could stay running and keep the port of the local server.
+- `npm run dev:watch` and `dev` (in a managed project): when they stop, they also stop the `fastly` binary and Viceroy. Before, these processes could stay running and keep the port of the local server.
 
 ## [8.1.1] - 2026-11-28
 
