@@ -179,6 +179,59 @@ async function getFreePort() {
   });
 }
 
+// Returns the process groups of the descendants of a process, from the text
+// of `ps -A -o pid=,ppid=,pgid=`. The group of the process itself is not in the
+// result, and a group is in it once.
+export function findDescendantProcessGroups(psOutput, rootPid) {
+  const processes = [];
+  for (const line of psOutput.split('\n')) {
+    const [ pid, ppid, pgid ] = line.trim().split(/\s+/).map(Number);
+    if (Number.isInteger(pid) && Number.isInteger(ppid) && Number.isInteger(pgid)) {
+      processes.push({ pid, ppid, pgid });
+    }
+  }
+  const rootGroup = processes.find(p => p.pid === rootPid)?.pgid;
+  const seen = new Set([ rootPid ]);
+  const groups = new Set();
+  let frontier = [ rootPid ];
+  while (frontier.length > 0) {
+    const next = [];
+    for (const parent of frontier) {
+      for (const p of processes) {
+        if (p.ppid === parent && !seen.has(p.pid)) {
+          seen.add(p.pid);
+          next.push(p.pid);
+          if (p.pgid !== rootGroup && p.pgid !== rootPid) {
+            groups.add(p.pgid);
+          }
+        }
+      }
+    }
+    frontier = next;
+  }
+  return [ ...groups ];
+}
+
+// Returns the process groups of the descendants of a process now.
+function listDescendantProcessGroups(rootPid) {
+  try {
+    const output = child_process.execFileSync('ps', [ '-A', '-o', 'pid=,ppid=,pgid=' ], { encoding: 'utf8' });
+    return findDescendantProcessGroups(output, rootPid);
+  } catch {
+    return [];
+  }
+}
+
+// True if a process of the process group runs.
+function processGroupIsRunning(pgid) {
+  try {
+    process.kill(-pgid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Starts `fastly compute serve` (this also builds the app). Returns the base
 // URL and a function that stops the server.
 // command(addr) can give another command that starts the server, as
@@ -199,17 +252,46 @@ export async function startServe(computeJsDir, { env, timeoutMs = 300_000, comma
   child.stdout.on('data', chunk => { output += chunk; });
   child.stderr.on('data', chunk => { output += chunk; });
 
+  // Sends a SIGTERM to the process group of the command, and waits until the
+  // command has exited and its process group and the process groups of all
+  // its descendants do not run. The descendants can be in other groups, for
+  // example the Fastly CLI, which serveApp() of the CLI starts in its own
+  // process group. run-dev-watch can need up to about 7 seconds to stop
+  // the Fastly CLI. If a process still runs after 15 seconds, it gets a
+  // SIGKILL, so that it cannot keep the pipes or the port of the test open.
   const stop = async () => {
-    if (child.exitCode == null) {
+    const descendantGroups = child.exitCode == null && child.signalCode == null ?
+      listDescendantProcessGroups(child.pid) :
+      [];
+    if (child.exitCode == null && child.signalCode == null) {
       try {
         process.kill(-child.pid, 'SIGTERM');
       } catch {
         // The process group has already stopped.
       }
-      await new Promise(resolve => {
-        const timer = setTimeout(resolve, 5000);
-        child.once('exit', () => { clearTimeout(timer); resolve(); });
-      });
+    }
+    const waitForStop = async (ms) => {
+      const end = Date.now() + ms;
+      for (;;) {
+        const exited = child.exitCode != null || child.signalCode != null;
+        if (exited && ![ child.pid, ...descendantGroups ].some(processGroupIsRunning)) {
+          return true;
+        }
+        if (Date.now() >= end) {
+          return false;
+        }
+        await sleep(100);
+      }
+    };
+    if (!await waitForStop(15_000)) {
+      for (const pgid of [ child.pid, ...descendantGroups ]) {
+        try {
+          process.kill(-pgid, 'SIGKILL');
+        } catch {
+          // The process group has already stopped.
+        }
+      }
+      await waitForStop(2_000);
     }
   };
 
