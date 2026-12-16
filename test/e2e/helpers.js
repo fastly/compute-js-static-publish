@@ -227,7 +227,7 @@ function processGroupIsRunning(pgid) {
   try {
     process.kill(-pgid, 0);
     return true;
-  } catch (err) {
+  } catch {
     return false;
   }
 }
@@ -255,8 +255,8 @@ export async function startServe(computeJsDir, { env, timeoutMs = 300_000, comma
   // Sends a SIGTERM to the process group of the command, and waits until the
   // command has exited and its process group and the process groups of all
   // its descendants do not run. The descendants can be in other groups, for
-  // example the Fastly CLI, which npm or the CLI's dev command starts in its
-  // own process group. run-dev-watch can need up to about 7 seconds to stop
+  // example the Fastly CLI, which serveApp() of the CLI starts in its own
+  // process group. run-dev-watch can need up to about 7 seconds to stop
   // the Fastly CLI. If a process still runs after 15 seconds, it gets a
   // SIGKILL, so that it cannot keep the pipes or the port of the test open.
   const stop = async () => {
