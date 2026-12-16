@@ -100,8 +100,7 @@ export async function serveApp(appDir: string, serveArgs: string[]): Promise<Ser
   // A signal to this process (for example SIGTERM from a process manager, or
   // SIGINT from Ctrl+C) goes to the Fastly CLI and to the watch script, so that
   // nothing stays running. This process waits until all the processes of the
-  // Fastly CLI stop. The wrapper can stop before the fastly binary, for example
-  // when the binary gets the signal during a restart of --watch.
+  // Fastly CLI stop. The wrapper can stop before the fastly binary.
   const forward = (signal: NodeJS.Signals) => {
     if (child.pid != null) {
       try {

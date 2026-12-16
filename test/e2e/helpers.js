@@ -228,7 +228,7 @@ function processGroupIsRunning(pgid) {
     process.kill(-pgid, 0);
     return true;
   } catch (err) {
-    return err.code === 'EPERM';
+    return false;
   }
 }
 
@@ -253,12 +253,12 @@ export async function startServe(computeJsDir, { env, timeoutMs = 300_000, comma
   child.stderr.on('data', chunk => { output += chunk; });
 
   // Sends a SIGTERM to the process group of the command, and waits until the
-  // command has exited and the process groups of all its descendants (for
+  // command has exited and its process group and the process groups of all
+  // its descendants do not run. The descendants can be in other groups, for
   // example the Fastly CLI, which npm or the CLI's dev command starts in its
-  // own process group) do not run. run-dev-watch can need up to about 7
-  // seconds to stop the Fastly CLI. If a process still runs after 15 seconds,
-  // it gets a SIGKILL, so that it cannot keep the pipes or the port of the
-  // test open.
+  // own process group. run-dev-watch can need up to about 7 seconds to stop
+  // the Fastly CLI. If a process still runs after 15 seconds, it gets a
+  // SIGKILL, so that it cannot keep the pipes or the port of the test open.
   const stop = async () => {
     const descendantGroups = child.exitCode == null && child.signalCode == null ?
       listDescendantProcessGroups(child.pid) :
@@ -274,7 +274,7 @@ export async function startServe(computeJsDir, { env, timeoutMs = 300_000, comma
       const end = Date.now() + ms;
       for (;;) {
         const exited = child.exitCode != null || child.signalCode != null;
-        if (exited && !descendantGroups.some(processGroupIsRunning)) {
+        if (exited && ![ child.pid, ...descendantGroups ].some(processGroupIsRunning)) {
           return true;
         }
         if (Date.now() >= end) {
