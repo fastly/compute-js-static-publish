@@ -178,7 +178,7 @@ Then copy `grip.ts` and `lib/grip.ts` from the `hono-compose/` folder of this ex
 
 ```sh
 cd hono-compose
-npm install @fanoutio/grip@^4.4.0 @fanoutio/serve-grip@^4.3.0
+npm install @fanoutio/grip@^4.4.0 @fanoutio/serve-grip@^4.4.0
 ```
 
 Then do step 3 above.

@@ -3,7 +3,7 @@
   "private": true,
   "main": "src/index.ts",
   "dependencies": {
-    "@fastly/hono-fastly-compute": "^0.5.0-beta.0",
+    "@fastly/hono-fastly-compute": "^0.5.0",
     "@fastly/js-compute": "^4.4.1",
     "hono": "^5.0.0"
   },
