@@ -1526,7 +1526,7 @@ app.notFound(serveFallback());
 fire(app);
 ```
 
-`fire()` from [`@fastly/hono-fastly-compute`](https://hono.dev/docs/getting-started/fastly) runs the app on Fastly Compute. Use version 0.4.0 or later with `@fastly/js-compute` v4, and 0.5.0 or later with `hono` 5. To use a KV Store, a Config Store, or other resources from `c.env`, use `buildFire()` with bindings. Do not use `hono/service-worker`: by default, it sends each 404 response to `fetch()`, and Compute has no default backend.
+`fire()` from [`@fastly/hono-fastly-compute`](https://hono.dev/docs/getting-started/fastly) runs the app on Fastly Compute. Use version 0.4.0 or later with `@fastly/js-compute` v4, and 0.5.0 or later with `hono` 5. Version 0.5.0 needs `@fastly/js-compute` 3.46.0 or later, or 4.0.1 or later. To use a KV Store, a Config Store, or other resources from `c.env`, use `buildFire()` with bindings. Do not use `hono/service-worker` (`@hono/service-worker` with `hono` 5): by default, it sends each 404 response to `fetch()`, and Compute has no default backend.
 
 `fromStaticPublishRc(rc)` returns:
 

@@ -47,7 +47,7 @@ jobs:
       # hono 5, so this step builds the /hono export against hono 4 too.
       - name: Compile the server build against hono 4
         run: |
-          npm install --no-save --ignore-scripts hono@^4
+          npm install --no-save --ignore-scripts hono@4.13.24
           npm run compile:server
 
   template-lockfiles:
