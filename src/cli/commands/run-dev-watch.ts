@@ -20,6 +20,12 @@ export function appFastlyCommand(appDir: string): string {
 // before they get a SIGKILL.
 const STOP_GRACE_MS = 5000;
 
+// The time between two checks of a process group that stops.
+const STOP_POLL_MS = 100;
+
+// The time that a process group gets to stop after a SIGKILL.
+const KILL_WAIT_MS = 2000;
+
 function processGroupIsRunning(pgid: number): boolean {
   try {
     process.kill(-pgid, 0);
@@ -32,14 +38,15 @@ function processGroupIsRunning(pgid: number): boolean {
 async function waitForProcessGroup(pgid: number, ms: number) {
   const end = Date.now() + ms;
   while (processGroupIsRunning(pgid) && Date.now() < end) {
-    await new Promise(resolve => setTimeout(resolve, 100));
+    await new Promise(resolve => setTimeout(resolve, STOP_POLL_MS));
   }
 }
 
-// Makes sure that no process of a process group runs. If a process runs, it
-// gets a SIGTERM, and after graceMs a SIGKILL. Returns true if a SIGKILL was
-// necessary.
-export async function stopProcessGroup(pgid: number, graceMs: number = STOP_GRACE_MS): Promise<boolean> {
+// Stops the processes of a process group, as well as it can. If a process
+// runs, it gets a SIGTERM, and after graceMs a SIGKILL. Then the function
+// waits a short time for the group to stop. A process can still run when the
+// function returns. Returns true if a SIGKILL was necessary.
+export async function stopProcessGroup(pgid: number, graceMs = STOP_GRACE_MS): Promise<boolean> {
   if (!processGroupIsRunning(pgid)) {
     return false;
   }
@@ -57,7 +64,7 @@ export async function stopProcessGroup(pgid: number, graceMs: number = STOP_GRAC
   } catch {
     // The process group has already stopped.
   }
-  await waitForProcessGroup(pgid, 2000);
+  await waitForProcessGroup(pgid, KILL_WAIT_MS);
   return true;
 }
 
