@@ -21,7 +21,7 @@ Create a directory for your project, place your static files in `./public`, then
 npx @fastly/compute-js-static-publish@latest --managed --root-dir=./public --kv-store-name=site-content
 ```
 
-This makes a **managed project**: one file, `static-publish.project.js`, that you commit. The Static Publisher CLI generates the Compute app from it when it needs the app. Add `--template=hono` for a Hono app.
+This makes a **managed project**: one file, the project file (`static-publish.project.mjs`, or `.js` in a directory whose `package.json` has `"type": "module"`), that you commit. The Static Publisher CLI generates the Compute app from it when it needs the app. Add `--template=hono` for a Hono app.
 
 **Since v8:** S3-compatible storage (such as Fastly Object Storage) is also supported. To use it, type `--storage-mode=s3 --s3-region=<region> --s3-bucket=<bucket-name>` in place of `--kv-store-name=site-content`. If the storage needs a custom endpoint, as Fastly Object Storage does, add `--s3-endpoint=<endpoint>` (for example, `--s3-endpoint=https://us-east-1.object.fastlystorage.app`). For more details, see the [S3-compatible storage](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#-using-s3-compatible-storage) section in the full documentation.
 
@@ -79,7 +79,7 @@ npm run fastly:publish       # upload your static files
 
 ## New in 8.1
 
-- **Managed projects:** keep only `static-publish.project.js` in your repo. The CLI generates the app, and `dev`, `deploy`, `status`, `upgrade`, and `eject` work with it. ([Managed and ejected apps](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#managed-and-ejected-apps))
+- **Managed projects:** keep only one file, the project file, in your repo. The CLI generates the app, and `dev`, `deploy`, `status`, `upgrade`, and `eject` work with it. ([Managed and ejected apps](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#managed-and-ejected-apps))
 - **Previews:** declaratively serve another collection for a request, selected by host, path, query, cookie, or header. ([Previews](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#-previews-collection-selection))
 - **Hidden files:** publish files that the server does not serve for a request, for your own code to read. Deploy your app with 8.1 before you publish hidden files: an app built with 8.0 does not serve a collection that has hidden files. ([Hidden files](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#hidden-files))
 - **Hono:** the `hono` template (`--template=hono`), and middleware for your own Hono app in `@fastly/compute-js-static-publish/hono`, which replaces `@fastly/hono-compute-js-static-publish`. To add your own middleware and routes, read [Using Hono](https://github.com/fastly/compute-js-static-publish/blob/main/README.md#-using-hono) in the full documentation.

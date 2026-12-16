@@ -9,7 +9,7 @@ import { loadManagedProject, writeProjectVersion } from '../../managed/command-h
 import { checkProjectVersion } from '../../managed/version-check.js';
 import { parseCommandLine } from '../../util/args.js';
 import { cliCommand, getOwnVersion } from '../../util/package.js';
-import { PROJECT_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../util/project-file-lookup.js';
 import { fail, recordFailure } from '../../util/output.js';
 
 function help() {
@@ -20,11 +20,11 @@ Usage:
 
 Description:
   Moves a managed project to the version of @fastly/compute-js-static-publish
-  that runs: sets managed.staticPublishVersion in ${PROJECT_FILE_NAME}.
+  that runs: sets managed.staticPublishVersion in ${projectFileName()}.
   dev and deploy stop when this version is not the version that runs.
   The next deploy then deploys the app of the new version.
 
-  Commit the change of ${PROJECT_FILE_NAME}.
+  Commit the change of ${projectFileName()}.
 
 Global Options:
   -h, --help                       Show this help message and exit.
@@ -63,5 +63,5 @@ export async function action(actionArgs: string[]) {
   if (!writeProjectVersion(running)) {
     return;
   }
-  console.log(`✅ The project now uses ${running}${check.recorded != null ? ` (was ${check.recorded})` : ''}. Commit ${PROJECT_FILE_NAME}.`);
+  console.log(`✅ The project now uses ${running}${check.recorded != null ? ` (was ${check.recorded})` : ''}. Commit ${projectFileName()}.`);
 }

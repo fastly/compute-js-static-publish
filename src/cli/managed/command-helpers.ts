@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { PROJECT_FILE_NAME } from '../../models/config/static-publish-project.js';
+import { PROJECT_FILE_NAME_HINT, projectFileName } from '../util/project-file-lookup.js';
 import { LoadConfigError, type StaticPublishProjectNormalized, detectProjectMode, loadProjectFile } from '../util/config.js';
 import { cliCommand, getOwnVersion } from '../util/package.js';
 import { DEFAULT_APP_TEMPLATE_NAME } from '../commands/scaffold/app-template.js';
@@ -18,13 +18,13 @@ import { fail, recordFailure } from '../util/output.js';
 // Load the project file of a managed project, or report why not.
 export async function loadManagedProject(command: string, ejectedHint: string): Promise<StaticPublishProjectNormalized | null> {
   if (detectProjectMode() !== 'managed') {
-    fail('usage', `'${command}' works only in a managed project (${PROJECT_FILE_NAME}). ${ejectedHint}`);
+    fail('usage', `'${command}' works only in a managed project (${PROJECT_FILE_NAME_HINT}). ${ejectedHint}`);
     return null;
   }
   try {
     return await loadProjectFile();
   } catch (err) {
-    console.error(`❌ Can't load ${PROJECT_FILE_NAME}`);
+    console.error(`❌ Can't load ${projectFileName()}`);
     if (err instanceof LoadConfigError) {
       for (const error of err.errors) {
         console.error(error);
@@ -32,7 +32,7 @@ export async function loadManagedProject(command: string, ejectedHint: string): 
     } else {
       console.error(String(err));
     }
-    recordFailure('config-invalid', `Can't load ${PROJECT_FILE_NAME}.`);
+    recordFailure('config-invalid', `Can't load ${projectFileName()}.`);
     return null;
   }
 }
@@ -71,11 +71,11 @@ export function checkVersionForCommand(project: StaticPublishProjectNormalized, 
 
 // Write managed.staticPublishVersion into the project file.
 export function writeProjectVersion(version: string): boolean {
-  const filePath = path.resolve(PROJECT_FILE_NAME);
+  const filePath = path.resolve(projectFileName());
   const text = fs.readFileSync(filePath, 'utf-8');
   const updated = writeBackStaticPublishVersion(text, version);
   if (updated == null) {
-    fail('config-invalid', `Can't find the line 'staticPublishVersion: "…",' in the managed section of ${PROJECT_FILE_NAME}. Set it by hand to "${version}".`);
+    fail('config-invalid', `Can't find the line 'staticPublishVersion: "…",' in the managed section of ${projectFileName()}. Set it by hand to "${version}".`);
     return false;
   }
   if (updated !== text) {

@@ -38,7 +38,7 @@ describe('managed commands', () => {
     dir = makeTempDir('managed-commands');
     writeFixtureContent(path.resolve(dir, 'public'));
     runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'e2e-content', '--collection-selection', 'query:collection' ], { cwd: dir });
-    projectFile = path.resolve(dir, 'static-publish.project.js');
+    projectFile = path.resolve(dir, 'static-publish.project.mjs');
   });
 
   after(() => {
@@ -212,7 +212,7 @@ describe('managed commands', () => {
         const { status, output } = runText([ 'status' ], sub);
         assert.equal(status, 2);
         assert.match(output, /'status' is a command for a managed project or an app/);
-        assert.match(output, /\.\. has static-publish\.project\.js\. Run the command there, or add --project-dir=\.\./);
+        assert.match(output, /\.\. has static-publish\.project\.mjs\. Run the command there, or add --project-dir=\.\./);
         assert.doesNotMatch(output, /Scaffolding mode/);
       } finally {
         fs.rmSync(sub, { recursive: true, force: true });

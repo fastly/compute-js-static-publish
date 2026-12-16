@@ -9,6 +9,14 @@ This file does not list v7 releases after 7.0.8, or v6 releases after 6.3.0. For
 
 ## [unreleased]
 
+### Added
+
+- Managed projects: the project file can be `static-publish.project.js`, `static-publish.project.mjs`, or `static-publish.project.cjs`. A directory with more than one of them is an error.
+
+### Changed
+
+- `scaffold --managed` writes `static-publish.project.js` only if the nearest `package.json` has `"type": "module"`. Otherwise (`"type": "commonjs"`, no `type`, or no `package.json`), it writes `static-publish.project.mjs`, so that Node.js loads the file as an ES module also after `npm init -y`. Existing project files do not change.
+
 ## [8.1.1] - 2026-11-28
 
 ### Security

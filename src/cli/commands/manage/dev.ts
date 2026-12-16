@@ -11,7 +11,7 @@ import { prepareManagedApp } from '../../managed/app.js';
 import { parseCommandLine } from '../../util/args.js';
 import { fail, recordFailure } from '../../util/output.js';
 import { checkVersionForCommand, loadManagedProject, showTemplateFolderHint } from '../../managed/command-helpers.js';
-import { PROJECT_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../util/project-file-lookup.js';
 import { serveApp } from '../run-dev-watch.js';
 import { cliCommand } from '../../util/package.js';
 
@@ -23,7 +23,7 @@ Usage:
 
 Description:
   Runs the app of a managed project on your computer. Generates the app in
-  .static-publish/app from ${PROJECT_FILE_NAME}, installs its dependencies
+  .static-publish/app from ${projectFileName()}, installs its dependencies
   if they changed, and runs 'fastly compute serve' in it.
 
   The app serves the content of the local KV Store. To publish content to it,

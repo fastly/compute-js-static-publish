@@ -33,7 +33,7 @@ const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value != null && !Array.isArray(value);
 
 // Checks the build and templateOptions fields of static-publish.rc.js or of
-// static-publish.project.js.
+// the project file (static-publish.project.js, .mjs, or .cjs).
 export function checkTemplateSettings(build: unknown, templateOptions: unknown): TemplateSettingsCheck {
   const errors: string[] = [];
   const warnings: string[] = [];

@@ -43,8 +43,8 @@ describe('deploy of a managed project', { skip }, () => {
     const first = run([ 'deploy', '--force', '--comment', 'e2e' ]);
     assert.match(first, new RegExp(`🎉 Deployed ${process.env.CJSP_TEST_DEPLOY_SERVICE_ID} version \\d+`));
     // The Service ID came from FASTLY_SERVICE_ID, so the project file does not change.
-    assert.match(first, /came from FASTLY_SERVICE_ID, so static-publish\.project\.js was not changed/);
-    assert.match(fs.readFileSync(path.resolve(dir, 'static-publish.project.js'), 'utf-8'), /serviceId: undefined,/);
+    assert.match(first, /came from FASTLY_SERVICE_ID, so static-publish\.project\.mjs was not changed/);
+    assert.match(fs.readFileSync(path.resolve(dir, 'static-publish.project.mjs'), 'utf-8'), /serviceId: undefined,/);
 
     const status = run([ 'status' ]);
     assert.match(statusValue(status, 'Deployed fingerprint'), new RegExp(`^${statusValue(status, 'Fingerprint')} \\(version \\d+\\)$`));

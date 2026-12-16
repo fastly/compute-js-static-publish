@@ -22,7 +22,7 @@ export type LoadServiceIdParams = {
 // Finds the Fastly Service ID to purge after a change to a collection. Checks, in order:
 //   1. The command line (--fastly-service-id)
 //   2. The FASTLY_SERVICE_ID environment variable
-//   3. managed.serviceId in static-publish.project.js (a managed project)
+//   3. managed.serviceId in the project file (a managed project)
 //   4. service_id in fastly.toml
 // This is the same order as the Fastly CLI's --service-id.
 export function loadServiceId(params: LoadServiceIdParams): LoadServiceIdResult | null {

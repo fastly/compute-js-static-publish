@@ -5,9 +5,10 @@
 
 import { SERVICE_ID_PLACEHOLDER_LINE } from './project-file.js';
 
-// The CLI writes values back into static-publish.project.js only by replacing
-// one known line. It never changes other JavaScript. Each function returns the
-// new text, or null if the line is not there (exactly one time).
+// The CLI writes values back into the project file (static-publish.project.js,
+// .mjs, or .cjs) only by replacing one known line. It never changes other
+// JavaScript. Each function returns the new text, or null if the line is not
+// there (exactly one time).
 
 function countMatches(text: string, re: RegExp) {
   return [ ...text.matchAll(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g')) ].length;

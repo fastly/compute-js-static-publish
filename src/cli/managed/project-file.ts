@@ -20,8 +20,9 @@ import { dotRelative } from '../util/files.js';
 // after the first deploy. resources/app/static-publish.project.js.njk writes it.
 export const SERVICE_ID_PLACEHOLDER_LINE = '    serviceId: undefined,';
 
-// The text of static-publish.project.js for an app config. projectDir is the
-// directory of the file. The paths in the file are relative to it.
+// The text of the project file (static-publish.project.js, .mjs, or .cjs) for
+// an app config. projectDir is the directory of the file. The paths in the file
+// are relative to it.
 // appConfigFromProject() gives the same app config back.
 export function renderProjectFile(config: AppConfig, projectDir: string, staticPublishVersion: string): string {
 

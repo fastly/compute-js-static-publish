@@ -121,7 +121,7 @@ describe('dev with managed.fastlyToml', { skip: skipUnlessFastlyCli() }, () => {
     runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'e2e-content' ], { cwd: dir });
     // A local Secret Store that reads an environment variable, and a local
     // Config Store.
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     const text = fs.readFileSync(projectFile, 'utf-8');
     const marker = '    staticPublishVersion: ';
     assert.ok(text.includes(marker));
@@ -158,7 +158,7 @@ ${marker}`));
   test('fastly compute serve reads the stores: an entry that is not valid stops it', async () => {
     await server.stop();
     server = undefined;
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     fs.writeFileSync(projectFile, fs.readFileSync(projectFile, 'utf-8').replace("{ key: 'E2E_SECRET', env: 'CJSP_E2E_SECRET' }", "{ env: 'CJSP_E2E_SECRET' }"));
     const result = runCli([ 'dev', '--', '--addr', '127.0.0.1:0' ], { cwd: dir, allowFailure: true });
     assert.notEqual(result.status, 0);

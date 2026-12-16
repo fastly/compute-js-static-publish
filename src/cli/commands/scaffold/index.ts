@@ -32,7 +32,8 @@ import { type AppConfig, DEFAULT_APP_INFO, generateApp } from './generate-app.js
 import { renderProjectFile } from '../../managed/project-file.js';
 import { dotRelative } from '../../util/files.js';
 import { checkStaticPublisherWorkingDir } from '../../../models/config/static-publish-rc.js';
-import { MANAGED_APP_DIR, PROJECT_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { MANAGED_APP_DIR } from '../../../models/config/static-publish-project.js';
+import { newProjectFileName } from '../../util/project-file-lookup.js';
 import { COLLECTION_NAME_RULE, isValidCollectionName } from '../../../models/collections/index.js';
 
 function help() {
@@ -68,9 +69,12 @@ Options:
   --template <name>                     The template of the app's code (default: "plain")
                                         Valid templates: ${APP_TEMPLATE_NAMES.join(', ')}
 
-  --managed                             Write only static-publish.project.js (a managed project) in the
+  --managed                             Write only the project file (a managed project) in the
                                         current directory, and add .static-publish/ and the working
-                                        directory to .gitignore. The CLI generates the app when it needs it.
+                                        directory to .gitignore. The project file is
+                                        static-publish.project.js if the nearest package.json has
+                                        "type": "module", else static-publish.project.mjs.
+                                        The CLI generates the app when it needs it.
 
 Compute Service Metadata:
   --name <name>                         App name (for fastly.toml)
@@ -553,7 +557,7 @@ export async function action(actionArgs: string[]) {
     { name: 'collection-on-missing', type: String, },
     { name: 'collection-noindex', type: String, },
 
-    // Write static-publish.project.js (a managed project) in place of the app.
+    // Write the project file (a managed project) in place of the app.
     { name: 'managed', type: Boolean, },
   ];
 
@@ -1034,7 +1038,8 @@ export function addGitignoreLines(existing: string | null, lines: string[]): { c
 }
 
 function writeManagedProject(appConfig: AppConfig, projectDir: string) {
-  const projectFilePath = path.resolve(projectDir, PROJECT_FILE_NAME);
+  const projectFile = newProjectFileName(projectDir);
+  const projectFilePath = path.resolve(projectDir, projectFile);
   fs.writeFileSync(projectFilePath, renderProjectFile(appConfig, projectDir, getOwnVersion()), 'utf-8');
   console.log(`🚀 Managed project created: ${rootRelative(projectFilePath)}`);
 
@@ -1055,8 +1060,8 @@ function writeManagedProject(appConfig: AppConfig, projectDir: string) {
   }
 
   console.log(`
-The Static Publisher CLI manages a Compute app based on ${PROJECT_FILE_NAME}.
-Commit ${PROJECT_FILE_NAME} to source control.
+The Static Publisher CLI manages a Compute app based on ${projectFile}.
+Commit ${projectFile} to source control.
 Do NOT commit the .static-publish/ directory.
 
 It is recommended that you pin the version of the Static Publisher CLI in your project.

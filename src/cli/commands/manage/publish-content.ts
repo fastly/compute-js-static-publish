@@ -41,7 +41,7 @@ import {
   loadPublishContentConfig,
   loadStaticPublisherRcFile,
 } from '../../util/config.js';
-import { PROJECT_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../util/project-file-lookup.js';
 import { applyDefaults } from '../../util/data.js';
 import { calculateFileSizeAndHash, enumerateFiles, rootRelative } from '../../util/files.js';
 import { ensureVariantFileExists, OncePerKey, type Variants } from '../../util/variants.js';
@@ -245,7 +245,7 @@ export async function action(actionArgs: string[]) {
 
   // In a managed project, the default is the publishContent section of the project file.
   const managedProject = detectProjectMode() === 'managed' ? await loadProjectFile() : null;
-  const configFilePath = configFilePathValue ?? (managedProject != null ? `${PROJECT_FILE_NAME} (publishContent)` : './publish-content.config.js');
+  const configFilePath = configFilePathValue ?? (managedProject != null ? `${projectFileName()} (publishContent)` : './publish-content.config.js');
 
   let publishContentConfig: PublishContentConfigNormalized;
   try {

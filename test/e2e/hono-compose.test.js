@@ -569,7 +569,7 @@ describe('the names of earlier betas of 8.1 in a managed hono project', () => {
   });
 
   test('an old key in the project file is an error that gives the new name', () => {
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     const original = fs.readFileSync(projectFile, 'utf-8');
     assert.ok(original.includes('  publishId: '));
     fs.writeFileSync(projectFile, original.replace('  publishId: ', '  templateOptions: { hono: { extensions: {} } },\n  publishId: '));

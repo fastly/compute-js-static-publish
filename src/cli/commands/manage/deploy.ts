@@ -24,7 +24,7 @@ import { appFastlyCommand } from '../run-dev-watch.js';
 import { fail, isJsonMode, isNonInteractive, recordFailure, setJsonResult } from '../../util/output.js';
 import { loadServiceId } from '../../util/service-id.js';
 import { isS3StorageConfigRc } from '../../../models/config/static-publish-rc.js';
-import { PROJECT_FILE_NAME } from '../../../models/config/static-publish-project.js';
+import { projectFileName } from '../../util/project-file-lookup.js';
 
 function help() {
   console.log(`\
@@ -39,7 +39,7 @@ Description:
   fingerprint of the app, so that 'status' and the next deploy can compare it.
 
   After the first deploy, which makes a new service, the Service ID is written
-  into managed.serviceId in ${PROJECT_FILE_NAME}. A Service ID from
+  into managed.serviceId in ${projectFileName()}. A Service ID from
   --fastly-service-id or FASTLY_SERVICE_ID does not change the file.
 
   In an ejected app, this runs 'fastly compute publish', with --comment,
@@ -252,16 +252,16 @@ export async function action(actionArgs: string[]) {
   // deploy only, so it does not change the committed file.
   const oneOff = serviceIdResult?.source === 'commandline' || serviceIdResult?.source === 'env';
   if (project.managed.serviceId == null && oneOff) {
-    console.log(`  * managed.serviceId is not set. The Service ID ${serviceId} came from ${serviceIdResult!.source === 'env' ? 'FASTLY_SERVICE_ID' : '--fastly-service-id'}, so ${PROJECT_FILE_NAME} was not changed.`);
+    console.log(`  * managed.serviceId is not set. The Service ID ${serviceId} came from ${serviceIdResult!.source === 'env' ? 'FASTLY_SERVICE_ID' : '--fastly-service-id'}, so ${projectFileName()} was not changed.`);
   }
   if (project.managed.serviceId == null && !oneOff) {
-    const projectFilePath = path.resolve(PROJECT_FILE_NAME);
+    const projectFilePath = path.resolve(projectFileName());
     const updated = writeBackServiceId(fs.readFileSync(projectFilePath, 'utf-8'), serviceId);
     if (updated != null) {
       fs.writeFileSync(projectFilePath, updated, 'utf-8');
-      console.log(`✔️ Wrote managed.serviceId "${serviceId}" into ${PROJECT_FILE_NAME}. Commit it.`);
+      console.log(`✔️ Wrote managed.serviceId "${serviceId}" into ${projectFileName()}. Commit it.`);
     } else {
-      console.log(`⚠️ Set managed.serviceId to "${serviceId}" in ${PROJECT_FILE_NAME}. (The line 'serviceId: undefined,' was not found, so the CLI did not change the file.)`);
+      console.log(`⚠️ Set managed.serviceId to "${serviceId}" in ${projectFileName()}. (The line 'serviceId: undefined,' was not found, so the CLI did not change the file.)`);
     }
   }
 
