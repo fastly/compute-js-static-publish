@@ -9,12 +9,14 @@ import { type StaticPublishRc } from './static-publish-rc.js';
 // A managed project has one project file in the project dir:
 // static-publish.project.js, .mjs, or .cjs. The name of the file marks managed
 // mode. An ejected app has static-publish.rc.js and publish-content.config.js
-// in the app dir. PROJECT_FILE_NAME is the default name, for a new file and for
-// a message when the dir has no project file.
+// in the app dir. PROJECT_FILE_NAME is the name for a message when the dir has
+// no project file. newProjectFileName() in cli/util/project-file-lookup.ts
+// gives the name of a new project file.
 export const PROJECT_FILE_NAME = 'static-publish.project.js';
+export const PROJECT_FILE_NAME_MJS = 'static-publish.project.mjs';
 export const PROJECT_FILE_NAMES = [
-  'static-publish.project.js',
-  'static-publish.project.mjs',
+  PROJECT_FILE_NAME,
+  PROJECT_FILE_NAME_MJS,
   'static-publish.project.cjs',
 ] as const;
 export const RC_FILE_NAME = 'static-publish.rc.js';

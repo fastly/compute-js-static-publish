@@ -80,7 +80,7 @@ function makeExampleProject(names, { templateOptions, fastlyToml, scaffoldArgs =
     run('npm', [ ...npmInstall, ...packages ], { cwd: composeDir });
   }
 
-  const projectFile = path.resolve(dir, 'static-publish.project.js');
+  const projectFile = path.resolve(dir, 'static-publish.project.mjs');
   const text = fs.readFileSync(projectFile, 'utf-8');
   for (const marker of [ '    staticPublishVersion: ', '  publishId: ' ]) {
     assert.ok(text.includes(marker), marker);
@@ -153,7 +153,7 @@ describe('the GRIP example, with Pushpin', { skip: skipUnlessPushpin() }, () => 
         },
       },
     }));
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     server = await startServe(dir, {
       env: {
         GRIP_URL: 'http://localhost:5561/?verify-iss=viceroy',

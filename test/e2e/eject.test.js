@@ -92,7 +92,7 @@ describe('eject', () => {
     for (const file of Object.keys(scaffolded)) {
       assert.equal(ejected[file], scaffolded[file], file);
     }
-    assert.equal(fs.existsSync(path.resolve(managedDir, 'static-publish.project.js')), false, 'the project file is deleted');
+    assert.equal(fs.existsSync(path.resolve(managedDir, 'static-publish.project.mjs')), false, 'the project file is deleted');
   });
 
   test('refuses a directory that exists, without --force', () => {
@@ -102,13 +102,13 @@ describe('eject', () => {
     const result = runCli([ 'eject' ], { cwd: dir, env: EJECT_ENV, allowFailure: true });
     assert.notEqual(result.status, 0);
     assert.match(result.output, /exists\. Use --force/);
-    assert.ok(fs.existsSync(path.resolve(dir, 'static-publish.project.js')));
+    assert.ok(fs.existsSync(path.resolve(dir, 'static-publish.project.mjs')));
   });
 
   test('stops for a function in publishContent, before it writes anything', () => {
     const dir = newDir('eject-function');
     runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'c' ], { cwd: dir });
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     fs.writeFileSync(projectFile, fs.readFileSync(projectFile, 'utf-8').replace('    // assetInclusionTest: (assetKey) => true,', '    assetInclusionTest: (assetKey) => true,'));
     const result = runCli([ 'eject' ], { cwd: dir, env: EJECT_ENV, allowFailure: true });
     assert.notEqual(result.status, 0);
@@ -133,7 +133,7 @@ describe('an ejected project keeps working', { skip: skipUnlessFastlyCli() }, ()
     dir = makeTempDir('eject-serve');
     writeFixture(dir);
     runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'e2e-content' ], { cwd: dir });
-    const projectFile = path.resolve(dir, 'static-publish.project.js');
+    const projectFile = path.resolve(dir, 'static-publish.project.mjs');
     fs.writeFileSync(projectFile, fs.readFileSync(projectFile, 'utf-8').replace('    // hiddenItems: [],', `    hiddenItems: [ '/cached.html' ],`));
     runCli([ 'publish-content', '--local' ], { cwd: dir });
     runCli([ 'eject' ], { cwd: dir, env: EJECT_ENV });

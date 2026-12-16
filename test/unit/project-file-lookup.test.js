@@ -64,25 +64,28 @@ describe('newProjectFileName', () => {
     return dir;
   }
 
-  test('type commonjs: .mjs', () => {
-    assert.equal(newProjectFileName(dirWithType('commonjs')), 'static-publish.project.mjs');
-  });
-  test('type module, or no type: .js', () => {
+  test('type module: .js', () => {
     assert.equal(newProjectFileName(dirWithType('module')), 'static-publish.project.js');
-    assert.equal(newProjectFileName(dirWithType(undefined)), 'static-publish.project.js');
+  });
+  test('type commonjs, or no type: .mjs', () => {
+    assert.equal(newProjectFileName(dirWithType('commonjs')), 'static-publish.project.mjs');
+    assert.equal(newProjectFileName(dirWithType(undefined)), 'static-publish.project.mjs');
+  });
+  test('no package.json: .mjs', () => {
+    assert.equal(newProjectFileName(makeTempDir()), 'static-publish.project.mjs');
   });
   test('the nearest package.json counts, also above the dir', () => {
-    const root = dirWithType('commonjs');
+    const root = dirWithType('module');
     const sub = path.join(root, 'sites', 'a');
     fs.mkdirSync(sub, { recursive: true });
-    assert.equal(newProjectFileName(sub), 'static-publish.project.mjs');
-    fs.writeFileSync(path.join(root, 'sites', 'package.json'), JSON.stringify({ type: 'module' }));
     assert.equal(newProjectFileName(sub), 'static-publish.project.js');
+    fs.writeFileSync(path.join(root, 'sites', 'package.json'), JSON.stringify({ type: 'commonjs' }));
+    assert.equal(newProjectFileName(sub), 'static-publish.project.mjs');
   });
-  test('a package.json that cannot be parsed: .js', () => {
+  test('a package.json that cannot be parsed: .mjs', () => {
     const dir = makeTempDir();
     fs.writeFileSync(path.join(dir, 'package.json'), '{');
-    assert.equal(newProjectFileName(dir), 'static-publish.project.js');
+    assert.equal(newProjectFileName(dir), 'static-publish.project.mjs');
   });
 });
 

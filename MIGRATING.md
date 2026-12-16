@@ -12,7 +12,7 @@ This is straightforward if you're using `compute-js-static-publisher` out-of-the
 ## Move an existing app to managed mode (8.1)
 
 You do not have to do this. An ejected app (a `compute-js/` directory with `static-publish.rc.js`) continues to work.
-In managed mode, this package generates the app from one file, `static-publish.project.js`, and you upgrade by
+In managed mode, this package generates the app from one file, the project file, and you upgrade by
 changing the version of this package. See "Managed and ejected apps" in `README.md`.
 
 > [!IMPORTANT]
@@ -34,7 +34,8 @@ my-site/
    npm install --save-dev @fastly/compute-js-static-publish
    ```
 
-2. Make `my-site/static-publish.project.js`. Paths in it are relative to `my-site/`:
+2. Make the project file `my-site/static-publish.project.mjs`. Paths in it are relative to `my-site/`. (If the
+   `package.json` of `my-site/` has `"type": "module"`, you can name it `static-publish.project.js`.)
 
    ```js
    /** @type {import('@fastly/compute-js-static-publish').StaticPublishProject} */
@@ -98,7 +99,7 @@ my-site/
 
    The collections in storage do not change. Publish again only to change the content.
 
-6. When the steps above work, take `compute-js/` out of the repo, and commit `static-publish.project.js`.
+6. When the steps above work, take `compute-js/` out of the repo, and commit the project file.
 
 ### An app with changes to `src/index.js`
 

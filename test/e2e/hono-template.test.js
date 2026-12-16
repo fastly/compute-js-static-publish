@@ -121,7 +121,7 @@ describe('the hono template in a managed project (dev)', { skip: skipUnlessFastl
   });
 
   test('the project file selects the hono template', () => {
-    assert.match(fs.readFileSync(path.resolve(projectDir, 'static-publish.project.js'), 'utf-8'), /^ {4}template: "hono",$/m);
+    assert.match(fs.readFileSync(path.resolve(projectDir, 'static-publish.project.mjs'), 'utf-8'), /^ {4}template: "hono",$/m);
     assert.ok(fs.existsSync(path.resolve(projectDir, '.static-publish/app/src/index.ts')));
   });
 
@@ -143,7 +143,7 @@ describe('a switch from plain to hono in a managed project', { skip: skipUnlessF
     writeFixtureContent(path.resolve(projectDir, 'public'));
     runCli([ '--managed', '--root-dir', './public', '--kv-store-name', 'e2e-content' ], { cwd: projectDir });
     runCli([ 'publish-content', '--local' ], { cwd: projectDir });
-    projectFile = path.resolve(projectDir, 'static-publish.project.js');
+    projectFile = path.resolve(projectDir, 'static-publish.project.mjs');
   });
 
   after(async () => {

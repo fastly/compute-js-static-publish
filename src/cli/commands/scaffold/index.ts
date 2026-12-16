@@ -69,10 +69,11 @@ Options:
   --template <name>                     The template of the app's code (default: "plain")
                                         Valid templates: ${APP_TEMPLATE_NAMES.join(', ')}
 
-  --managed                             Write only static-publish.project.js (a managed project) in the
-                                        current directory (static-publish.project.mjs if the nearest
-                                        package.json has "type": "commonjs"), and add
-                                        .static-publish/ and the working directory to .gitignore.
+  --managed                             Write only the project file (a managed project) in the
+                                        current directory, and add .static-publish/ and the working
+                                        directory to .gitignore. The project file is
+                                        static-publish.project.js if the nearest package.json has
+                                        "type": "module", else static-publish.project.mjs.
                                         The CLI generates the app when it needs it.
 
 Compute Service Metadata:

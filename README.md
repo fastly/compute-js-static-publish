@@ -50,7 +50,7 @@ Serve static websites and web apps at the edge &mdash; no backends and no CDN in
 
 ## 🆕 New in 8.1
 
-- **Managed projects:** keep only `static-publish.project.js` in your repo. The CLI generates the app, and `dev`, `deploy`, `status`, `upgrade`, and `eject` work with it. ([Managed and ejected apps](#managed-and-ejected-apps))
+- **Managed projects:** keep only one file, the project file, in your repo. The CLI generates the app, and `dev`, `deploy`, `status`, `upgrade`, and `eject` work with it. ([Managed and ejected apps](#managed-and-ejected-apps))
 - **Previews:** serve another collection for a request, selected by host, path, query, cookie, or header. ([Previews](#-previews-collection-selection))
 - **Hidden files:** publish files that the server does not serve for a request, for your own code to read. Deploy your app with 8.1 before you publish hidden files: an app built with 8.0 does not serve a collection that has hidden files. ([Hidden files](#hidden-files))
 - **Hono:** the `hono` template (`--template=hono`), with your own middleware and routes as plugin modules in `hono-compose/`, and examples for GRIP streaming and OAuth login. For your own Hono app, `@fastly/compute-js-static-publish/hono` replaces `@fastly/hono-compute-js-static-publish`. ([Using Hono](#-using-hono))
@@ -70,7 +70,7 @@ Before you upgrade, read [CHANGELOG.md](CHANGELOG.md). These changes can break s
 
 ### 🧭 Managed project (recommended)
 
-A managed project has one file in your repo, `static-publish.project.js`. The CLI generates the Compute app from it when it needs the app, and `upgrade` moves the project to a new version of this package. See [Managed and ejected apps](#managed-and-ejected-apps).
+A managed project has one file in your repo, the project file (`static-publish.project.mjs`, or `.js` in a directory whose `package.json` has `"type": "module"`). The CLI generates the Compute app from it when it needs the app, and `upgrade` moves the project to a new version of this package. See [Managed and ejected apps](#managed-and-ejected-apps).
 
 #### 1. Make the project
 
@@ -88,7 +88,7 @@ Then add this package to your project, so that the version of the CLI does not c
 npm install --save-dev @fastly/compute-js-static-publish@latest
 ```
 
-Commit `static-publish.project.js` and `.gitignore`.
+Commit the project file (the first command shows its name) and `.gitignore`.
 
 #### 2. Preview Locally
 
@@ -253,7 +253,7 @@ Ready to go live? All you need is a [free Fastly account](https://www.fastly.com
 npm run fastly:deploy
 ```
 
-The app reads the S3 credentials from the Secret Store that has the resource link name `S3_CREDENTIALS` on your service. To use another resource link name, for example a link that your service already has, set `s3.secretStoreLinkName` in `static-publish.rc.js` (in a managed project, in `static-publish.project.js`), and build the app again. `setSecretStoreForS3Credentials()` in the code of the app also sets the name, and is used in place of `s3.secretStoreLinkName`. In the same way, `s3.fastlyBackendName` sets the name of the backend of the S3 endpoint (default `s3_storage`).
+The app reads the S3 credentials from the Secret Store that has the resource link name `S3_CREDENTIALS` on your service. To use another resource link name, for example a link that your service already has, set `s3.secretStoreLinkName` in `static-publish.rc.js` (in a managed project, in the project file), and build the app again. `setSecretStoreForS3Credentials()` in the code of the app also sets the name, and is used in place of `s3.secretStoreLinkName`. In the same way, `s3.fastlyBackendName` sets the name of the backend of the S3 endpoint (default `s3_storage`).
 
 When the Fastly CLI creates a new service, it creates a Secret Store named `S3_CREDENTIALS`, links it to the service with the same name, and prompts you for the values `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`.
 
@@ -261,7 +261,7 @@ When the Fastly CLI creates a new service, it creates a Secret Store named `S3_C
 
 ## 🗂 Project Layout
 
-A managed project has only `static-publish.project.js` and your files (see [Managed projects](#managed-projects)). Here's what an ejected app might look like after scaffolding:
+A managed project has only the project file and your files (see [Managed projects](#managed-projects)). Here's what an ejected app might look like after scaffolding:
 
 ```
 my-project/
@@ -291,7 +291,7 @@ From 8.1.0, a project can be **managed** or **ejected**:
 
 | | Managed | Ejected |
 |---|---|---|
-| In the repo | One file, `static-publish.project.js`, in the project dir | The app dir (`compute-js/`) with `static-publish.rc.js` and `publish-content.config.js`, as above |
+| In the repo | One file, the project file, in the project dir | The app dir (`compute-js/`) with `static-publish.rc.js` and `publish-content.config.js`, as above |
 | Who owns the app code | This package: it generates the app | You |
 | Upgrade this package | Run `upgrade`; the next `deploy` deploys the new app | Change the files by hand (see `MIGRATING.md`) |
 | Deploy | `deploy`, only when the generated app changed | `npm run fastly:deploy` (or `deploy`) |
@@ -303,11 +303,11 @@ An **ejected app** is in the repo, and you own its code. Every app that `scaffol
 
 #### Managed projects
 
-`scaffold --managed` writes only one file, `static-publish.project.js` (see below for `.mjs`), in the current directory (the project dir), and adds `node_modules/`, `.static-publish/`, and the working directory to the `.gitignore` there, if they are not in it:
+`scaffold --managed` writes only one file, the project file (`static-publish.project.mjs` or `.js`, see below), in the current directory (the project dir), and adds `node_modules/`, `.static-publish/`, and the working directory to the `.gitignore` there, if they are not in it:
 
 ```
 my-site/
-├── static-publish.project.js            # Commit this: the only config file
+├── static-publish.project.mjs           # Commit this: the only config file
 ├── public/                              # Your static site files
 ├── .gitignore                           # Ignores node_modules/, .static-publish/, and static-publisher/
 └── static-publisher/                    # ⚠️ Do not commit - the working directory
@@ -321,7 +321,7 @@ The project file has the settings that an ejected app has in its two files:
 
 Paths in the project file are relative to it. The name of the file marks the mode: a directory with a project file is a managed project, and a directory with `static-publish.rc.js` is an ejected app. The project file is named `static-publish.project.js`, `static-publish.project.mjs`, or `static-publish.project.cjs`. A directory with more than one project file, or with a project file and `static-publish.rc.js`, is an error.
 
-The project file is a JavaScript module, and the CLI loads it with `import()`. For a `.js` file, the `type` field of the nearest `package.json` decides its module format. The file that `scaffold --managed` writes uses `export default`, which needs an ES module. Thus, if the nearest `package.json` (from the project dir upward) has `"type": "commonjs"`, `scaffold --managed` writes `static-publish.project.mjs`, which is always an ES module. Otherwise, it writes `static-publish.project.js`. The output shows the name of the file that it wrote. If you have a `.js` project file in a directory with `"type": "commonjs"`, rename it to `.mjs`. A `.cjs` project file with `module.exports =` instead of `export default` also works. The CLI changes only one line of the file when it writes a value back (for example `managed.serviceId`), so it works with all three names. `static-publish.rc.js` and `publish-content.config.js` keep their names.
+The project file is a JavaScript module, and the CLI loads it with `import()`. For a `.js` file, the `type` field of the nearest `package.json` decides its module format. The file that `scaffold --managed` writes uses `export default`, which needs an ES module. Thus `scaffold --managed` writes `static-publish.project.js` only if the nearest `package.json` (from the project dir upward) has `"type": "module"`. Otherwise (`"type": "commonjs"`, no `type`, or no `package.json`), it writes `static-publish.project.mjs`, which is always an ES module. (`npm init -y` writes `"type": "commonjs"`.) The output shows the name of the file that it wrote. If you have a `.js` project file in a directory with `"type": "commonjs"`, rename it to `.mjs`. A `.cjs` project file with `module.exports =` instead of `export default` also works. The CLI changes only one line of the file when it writes a value back (for example `managed.serviceId`), so it works with all three names. `static-publish.rc.js` and `publish-content.config.js` keep their names.
 
 `publish-content`, `collections`, and `clean` run in the project dir (or with `--project-dir`), and read the project file. `publish-content` purges the service of `managed.serviceId`, after `--fastly-service-id` and `FASTLY_SERVICE_ID`.
 
@@ -390,7 +390,7 @@ Thus a new release of this package never changes your app by itself, also with `
 **Eject.** `eject` converts a managed project into an ejected app that you own:
 
 - It writes the app that `deploy` would deploy into `./compute-js` (or `--dir`). It refuses a directory that exists, unless `--force`.
-- It splits the project file into `compute-js/static-publish.rc.js` (with `generatedFrom`) and `compute-js/publish-content.config.js`, and writes the paths again, so that they point at the same directories (for example `staticPublisherWorkingDir: '../static-publisher'`). Then it deletes `static-publish.project.js`.
+- It splits the project file into `compute-js/static-publish.rc.js` (with `generatedFrom`) and `compute-js/publish-content.config.js`, and writes the paths again, so that they point at the same directories (for example `staticPublisherWorkingDir: '../static-publisher'`). Then it deletes the project file.
 - `publishContent` must be data: eject cannot copy functions or regular expressions (for example `assetInclusionTest`). If it has them, eject stops before it writes anything. Remove them, eject, and add them to `compute-js/publish-content.config.js` by hand.
 - `package.json` gets `"@fastly/compute-js-static-publish": "^<version>"`, and the lockfile has exactly `<version>`, so that the first ejected build is the same app. This needs a version that is published on npm, and one `npm install` (network access).
 - After eject, run the commands in `compute-js/`. Run `publish-content --local` again before `npm run dev:start`. You can delete `.static-publish/`.
@@ -1866,7 +1866,7 @@ npx @fastly/compute-js-static-publish@latest \
 - `--author`: Author to insert into `fastly.toml`
 - `--service-id`: Optional existing Fastly Compute service ID
 - `--template`: The template of the app's code (default: `plain`). `plain` is a JavaScript app that calls `PublisherServer.serveRequest()` from a fetch event listener. `hono` is a TypeScript [Hono](https://hono.dev/) app (see [Using Hono](#-using-hono)).
-- `--managed`: Write only `static-publish.project.js` (a [managed project](#managed-projects)) in the current directory, in place of the app. If the nearest `package.json` has `"type": "commonjs"`, it writes `static-publish.project.mjs`. `--output` is not used.
+- `--managed`: Write only the project file (a [managed project](#managed-projects)) in the current directory, in place of the app. The project file is `static-publish.project.js` if the nearest `package.json` has `"type": "module"`, else `static-publish.project.mjs`. `--output` is not used.
 
 **Used in building config files:**
 - `--root-dir`: Required. Directory of static site content.

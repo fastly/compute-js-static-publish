@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { PROJECT_FILE_NAME, PROJECT_FILE_NAMES } from '../../models/config/static-publish-project.js';
+import { PROJECT_FILE_NAME, PROJECT_FILE_NAME_MJS, PROJECT_FILE_NAMES } from '../../models/config/static-publish-project.js';
 
 // The names of the project files in dir, in the order of PROJECT_FILE_NAMES.
 export function findProjectFileNames(dir: string = '.'): string[] {
@@ -43,9 +43,10 @@ export function nearestPackageType(dir: string = '.'): string | undefined {
   }
 }
 
-// The name of the project file that scaffold --managed writes in dir: .mjs if
-// the nearest package.json has "type": "commonjs" (the file uses export
-// default), else .js.
+// The name of the project file that scaffold --managed writes in dir. The file
+// uses export default, so it is .js only if the nearest package.json has
+// "type": "module". Else (type "commonjs", no type, or no package.json), it is
+// .mjs, which Node.js always loads as an ES module.
 export function newProjectFileName(dir: string = '.'): string {
-  return nearestPackageType(dir) === 'commonjs' ? 'static-publish.project.mjs' : PROJECT_FILE_NAME;
+  return nearestPackageType(dir) === 'module' ? PROJECT_FILE_NAME : PROJECT_FILE_NAME_MJS;
 }
