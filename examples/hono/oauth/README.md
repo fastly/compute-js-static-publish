@@ -62,7 +62,7 @@ GET /private/report.html      valid session → the published file
 - The plugin has the prefix `10-`, so it comes before other plugins in each phase. The `middleware` phase of all plugins comes before their other phases, so the login check also protects the routes of other plugins on the protected paths.
 - The routes under `/auth/`, and the `login` path, never need a session.
 - The login check compares the `protect` paths with the path of the request, and also with the path without the prefix of a `path` source of [collection selection](../../../README.md#-previews-collection-selection). Thus `/_preview/staging/private/report.html` needs the same login as `/private/report.html`.
-- The session cookie has the user and an expiry time, signed with `SESSION_KEY` (HMAC-SHA256). The app does not store sessions. To log out all visitors, change `SESSION_KEY`.
+- The session cookie has the user and an expiry time, signed with `SESSION_KEY` (HMAC-SHA256). The app does not store sessions. To log out all visitors, change `SESSION_KEY`. If an app moves to `hono` 5, the signed cookies that `hono` 4 made are not valid. For example, visitors of this example must sign in again.
 - A visitor who logs in has two IDs: `id` is `github:<login>` or `google:<email>`, and `accountId` is `github-id:<number>` or `google-id:<number>`, the number of the account at the provider. For Google, only an email address that Google verified is accepted.
 - A GitHub user name, or the email address of a Google account, can change, and then someone else can get it. `id` is easy to read, but to allow an account and not a name in `allowedUsers`, use `accountId`. GitHub shows the number of an account at `https://api.github.com/users/<login>` (`id`).
 

@@ -1526,7 +1526,7 @@ app.notFound(serveFallback());
 fire(app);
 ```
 
-`fire()` from [`@fastly/hono-fastly-compute`](https://hono.dev/docs/getting-started/fastly) runs the app on Fastly Compute. Use version 0.4.0 or later with `@fastly/js-compute` v4. To use a KV Store, a Config Store, or other resources from `c.env`, use `buildFire()` with bindings. Do not use `hono/service-worker`: by default, it sends each 404 response to `fetch()`, and Compute has no default backend.
+`fire()` from [`@fastly/hono-fastly-compute`](https://hono.dev/docs/getting-started/fastly) runs the app on Fastly Compute. Use version 0.4.0 or later with `@fastly/js-compute` v4, and 0.5.0 or later with `hono` 5. Version 0.5.0 needs `@fastly/js-compute` 3.46.0 or later, or 4.0.1 or later. To use a KV Store, a Config Store, or other resources from `c.env`, use `buildFire()` with bindings. Do not use `hono/service-worker` (`@hono/service-worker` with `hono` 5): by default, it sends each 404 response to `fetch()`, and Compute has no default backend.
 
 `fromStaticPublishRc(rc)` returns:
 
@@ -1598,7 +1598,7 @@ const app = new Hono<{ Variables: StaticPublisherVariables }>();
 app.get('/api/collection', (c) => c.json({ collection: c.var.staticPublisher.collectionName }));
 ```
 
-The middleware imports only types from `hono`, so it does not add `hono` to your bundle. `hono` (v4) is an optional peer dependency of this package.
+The middleware imports only types from `hono`, so it does not add `hono` to your bundle. `hono` (v4 or v5) is an optional peer dependency of this package.
 
 To move from `@fastly/hono-compute-js-static-publish`, see [MIGRATING.md](./MIGRATING.md).
 

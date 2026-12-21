@@ -59,7 +59,7 @@
   },
   "peerDependencies": {
     "@fastly/js-compute": "^3.33.2 || ^4.0.0",
-    "hono": "^4.0.0"
+    "hono": "^4.0.0 || ^5.0.0"
   },
   "peerDependenciesMeta": {
     "hono": {
@@ -73,7 +73,7 @@
     "@types/node": "^20.11.0",
     "@types/nunjucks": "^3.2.6",
     "esbuild": "^0.28.2",
-    "hono": "^4.13.14",
+    "hono": "^5.0.0",
     "rimraf": "^6.1.4",
     "typescript": "^7.0.2"
   },

@@ -15,12 +15,13 @@
 
 import assert from 'node:assert/strict';
 import child_process from 'node:child_process';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import path from 'node:path';
 import { after, before, describe, test } from 'node:test';
+
+import { serializeSigned } from 'hono/utils/cookie';
 
 import {
   CLI_PATH,
@@ -125,10 +126,9 @@ async function waitFor(check, message, timeoutMs = 30_000) {
 
 // A session cookie of the OAuth example, signed as hono/cookie
 // setSignedCookie() does.
-function makeSessionCookie(id, { key, exp = Math.floor(Date.now() / 1000) + 600, accountId = 'github-id:1' }) {
+async function makeSessionCookie(id, { key, exp = Math.floor(Date.now() / 1000) + 600, accountId = 'github-id:1' }) {
   const value = JSON.stringify({ id, accountId, name: 'E2E', exp });
-  const signature = crypto.createHmac('sha256', key).update(value).digest('base64');
-  return `session=${encodeURIComponent(`${value}.${signature}`)}`;
+  return (await serializeSigned('session', value, key)).split(';')[0];
 }
 
 describe('the GRIP example, with Pushpin', { skip: skipUnlessPushpin() }, () => {
@@ -263,7 +263,7 @@ describe('the OAuth example', { skip: skipUnlessFastlyCli() }, () => {
     }
   });
 
-  const sessionCookie = (id, options) => makeSessionCookie(id, { key: SESSION_KEY, ...options });
+  const sessionCookie = async (id, options) => makeSessionCookie(id, { key: SESSION_KEY, ...options });
   const get = (pathname, headers = {}) => rawRequest(server.baseUrl + pathname, { headers: { accept: 'text/html', ...headers } });
 
   test('a path that is not protected needs no login', async () => {
@@ -291,7 +291,7 @@ describe('the OAuth example', { skip: skipUnlessFastlyCli() }, () => {
     const res = await get('/_preview/live/docs/');
     assert.equal(res.status, 302);
     assert.equal(res.headers.location, '/signin');
-    const allowed = await get('/_preview/live/docs/', { cookie: sessionCookie('github:octocat') });
+    const allowed = await get('/_preview/live/docs/', { cookie: await sessionCookie('github:octocat') });
     assert.equal(allowed.status, 200);
     assert.match(allowed.body.toString(), /<h1>Docs<\/h1>/);
   });
@@ -311,25 +311,25 @@ describe('the OAuth example', { skip: skipUnlessFastlyCli() }, () => {
   });
 
   test('a session of an allowed user gets the file, with Cache-Control: private', async () => {
-    const res = await get('/docs/', { cookie: sessionCookie('github:octocat') });
+    const res = await get('/docs/', { cookie: await sessionCookie('github:octocat') });
     assert.equal(res.status, 200);
     assert.match(res.body.toString(), /<h1>Docs<\/h1>/);
     assert.equal(res.headers['cache-control'], 'private');
   });
 
   test('another user gets 403', async () => {
-    const res = await get('/docs/', { cookie: sessionCookie('github:someone-else') });
+    const res = await get('/docs/', { cookie: await sessionCookie('github:someone-else') });
     assert.equal(res.status, 403);
   });
 
   test('allowedUsers can have the account ID, which does not change with the name', async () => {
-    const res = await get('/docs/', { cookie: sessionCookie('github:new-name', { accountId: 'github-id:42' }) });
+    const res = await get('/docs/', { cookie: await sessionCookie('github:new-name', { accountId: 'github-id:42' }) });
     assert.equal(res.status, 200);
   });
 
   test('a session with a wrong signature, or an expired one, goes to the login', async () => {
-    assert.equal((await get('/docs/', { cookie: sessionCookie('github:octocat', { key: 'wrong-key' }) })).status, 302);
-    assert.equal((await get('/docs/', { cookie: sessionCookie('github:octocat', { exp: 1 }) })).status, 302);
+    assert.equal((await get('/docs/', { cookie: await sessionCookie('github:octocat', { key: 'wrong-key' }) })).status, 302);
+    assert.equal((await get('/docs/', { cookie: await sessionCookie('github:octocat', { exp: 1 }) })).status, 302);
   });
 
   test('logout deletes the session cookie', async () => {
@@ -421,8 +421,8 @@ describe('the GRIP and OAuth examples, deployed', {
   test('OAuth: the session of an allowed user goes through the login check', async () => {
     const key = process.env.CJSP_TEST_OAUTH_SESSION_KEY;
     assert.equal((await rawRequest(`${baseUrl}/docs/`)).status, 302);
-    assert.equal((await rawRequest(`${baseUrl}/docs/`, { headers: { cookie: makeSessionCookie('github:someone-else', { key }) } })).status, 403);
-    const res = await rawRequest(`${baseUrl}/docs/`, { headers: { cookie: makeSessionCookie('github:octocat', { key }) } });
+    assert.equal((await rawRequest(`${baseUrl}/docs/`, { headers: { cookie: await makeSessionCookie('github:someone-else', { key }) } })).status, 403);
+    const res = await rawRequest(`${baseUrl}/docs/`, { headers: { cookie: await makeSessionCookie('github:octocat', { key }) } });
     assert.ok(res.status !== 302 && res.status !== 403, `status ${res.status}`);
     assert.equal(res.headers['cache-control'], 'private');
   });
