@@ -5,7 +5,7 @@
 // 1. A request without a Grip-Sig header comes from a visitor: hand it off to
 //    Fanout. Fanout sends it again to this service, through the backend 'self'.
 // 2. The request from Fanout has Grip-Sig: serveGrip() checks it, and sets
-//    c.var.grip for the stream endpoints.
+//    c.var.gripSig and c.var.grip for the stream endpoints.
 //
 // The routes phase:
 // - GET /events/stream/:channel: an HTTP stream. Each message is one line.
@@ -18,13 +18,17 @@ import { fanoutSelfHandoffMiddleware, serveGrip } from '@fanoutio/serve-grip/hon
 import { type Context } from 'hono';
 import { GRIP_BINDINGS, type GripEnv, type GripOptions, eventsPath, gripConfig, gripSecret, publishPath, safeEqual } from './lib/grip';
 
+type GripCheckContext = Pick<Context<GripEnv>, 'text'> & {
+  var: { gripSig?: GripEnv['Variables']['gripSig'] },
+};
+
 // Fanout must have sent the request, and the signature must be correct.
-function checkGrip(c: Context): Response | null {
-  const grip = c.get('grip');
-  if (grip == null || !grip.isProxied) {
+function checkGrip(c: GripCheckContext): Response | null {
+  const gripSig = c.var.gripSig;
+  if (gripSig == null || !gripSig.isProxied) {
     return c.text('This endpoint works only through Fanout.\n', 400);
   }
-  if (grip.needsSigned && !grip.isSigned) {
+  if (gripSig.needsSigned && !gripSig.isSigned) {
     return c.text('The Grip-Sig signature is not correct.\n', 403);
   }
   return null;
