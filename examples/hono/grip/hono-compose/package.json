@@ -4,7 +4,7 @@
   "type": "module",
   "description": "The GRIP example of @fastly/compute-js-static-publish. See README.md.",
   "dependencies": {
-    "@fanoutio/grip": "^4.5.1",
-    "@fanoutio/serve-grip": "^4.4.0"
+    "@fanoutio/grip": "^5.0.0",
+    "@fanoutio/serve-grip": "^5.0.0-beta.0"
   }
 }

@@ -18,9 +18,9 @@ export type GripOptions = {
 // With 'as const', c.env.grip has the type SecretStore | undefined.
 export const GRIP_BINDINGS = { grip: 'SecretStore:grip' } as const;
 
-// The Env of the app in this example, with c.env.grip, and c.var.grip of
-// serveGrip().
-export type GripEnv = PluginEnv<typeof GRIP_BINDINGS> & ServeGripEnv;
+// The app environment includes the Secret Store binding and the variables
+// that serveGrip() sets.
+export type GripEnv = Pick<PluginEnv<typeof GRIP_BINDINGS>, 'Bindings'> & ServeGripEnv;
 
 // The part of a Context that the helpers use.
 type WithGripEnv = { env: GripEnv['Bindings'] };
