@@ -2,6 +2,8 @@
 
 This example adds realtime endpoints to a static site that uses the `hono` template of `@fastly/compute-js-static-publish`. A visitor opens a stream, and your backend or your CI publishes messages to it through [Fastly Fanout](https://www.fastly.com/documentation/guides/concepts/real-time-messaging/fanout/). It uses [`@fanoutio/serve-grip`](https://github.com/fanout/js-serve-grip).
 
+This example requires Node.js 22 or later.
+
 ## This is an example, not a template
 
 You cannot scaffold an app "with this example". There is no flag or command that adds it. To use it, copy its `hono-compose/` folder into your project, and set it up as this README shows. After you copy it, the code is yours: read it, and change it for your site. It is a starting point, not a supported feature of this package.
@@ -51,7 +53,7 @@ GET /events/stream/news  (from the visitor)
   ┌────────────────────────────────────────────────────────────────────┘
   ▼
 GET /events/stream/news  (from Fanout, with Grip-Sig, through the backend 'self')
-  → grip.ts, middleware phase: the signature is correct → c.var.grip
+  → grip.ts, middleware phase: the signature is correct → c.var.gripSig
   → grip.ts, routes phase: hold a stream on the channel 'stream:news'
       Fanout keeps the connection to the visitor open, and sends each message.
 ```
@@ -178,7 +180,7 @@ Then copy `grip.ts` and `lib/grip.ts` from the `hono-compose/` folder of this ex
 
 ```sh
 cd hono-compose
-npm install @fanoutio/grip@^4.5.1 @fanoutio/serve-grip@^4.4.0
+npm install @fanoutio/grip@^5.0.0 @fanoutio/serve-grip@^5.0.0-beta.0
 ```
 
 Then do step 3 above.
